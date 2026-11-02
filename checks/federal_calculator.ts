@@ -3,7 +3,8 @@ import type { Canton } from "../src/lib/savings/works.ts";
 
 const federalRoute =
   "https://swisstaxcalculator.estv.admin.ch/delegate/ost-integration/v1/lg-proxy/operation/c3b67379_ESTV";
-const attempts = 5;
+const attempts = 10;
+const pauseBetweenAttempts = 2000;
 const concurrency = 8;
 
 type RentalValue = {
@@ -80,7 +81,12 @@ export const owner = {
   } satisfies Record<Household, { relationship: number; children: number }>,
 };
 
-type Tax = { federal: number; local: number };
+type Tax = {
+  federal: number;
+  local: number;
+  taxableFederal: number;
+  taxableCantonal: number;
+};
 
 type BudgetEntry = Record<string, unknown> & { Ident: string };
 
@@ -99,9 +105,15 @@ const taxOf = (json: unknown): Tax | null => {
   const federal = finiteNumberOf(response.IncomeTaxFed);
   const canton = finiteNumberOf(response.IncomeTaxCanton);
   const city = finiteNumberOf(response.IncomeTaxCity);
-  return federal === null || canton === null || city === null
+  const taxableFederal = finiteNumberOf(response.TaxableIncomeFed);
+  const taxableCantonal = finiteNumberOf(response.TaxableIncomeCanton);
+  return federal === null ||
+    canton === null ||
+    city === null ||
+    taxableFederal === null ||
+    taxableCantonal === null
     ? null
-    : { federal, local: canton + city };
+    : { federal, local: canton + city, taxableFederal, taxableCantonal };
 };
 
 const housingIdents = [
@@ -145,7 +157,7 @@ const postFederal = async <Reply>(
       .then(replyOf)
       .catch(() => null);
     if (reply !== null) return reply;
-    await pause(1000);
+    await pause(pauseBetweenAttempts);
   }
   process.stderr.write(
     `blocked: the federal calculator did not answer ${operation}\n`,
@@ -177,7 +189,12 @@ const taxpayerOf = (canton: Canton, household: Household, income: number) => {
   };
 };
 
-export type FederalReading = { tax: number; savings: number[] };
+export type FederalReading = {
+  tax: number;
+  taxableIncome: { federal: number; cantonal: number };
+  savings: number[];
+  remaining: { federal: number[]; local: number[] };
+};
 
 export const federalReadingOf = async ({
   canton,
@@ -228,18 +245,35 @@ export const federalReadingOf = async ({
     const cantonal = sameReading
       ? federal
       : await taxAt(deduction.rentalValueCantonal, cantonalMaintenance);
-    return { federal: federal.federal, local: cantonal.local };
+    return {
+      federal: federal.federal,
+      local: cantonal.local,
+      taxableFederal: federal.taxableFederal,
+      taxableCantonal: cantonal.taxableCantonal,
+    };
   };
   const atFlatRate = await taxesAt(deduction.federal, deduction.cantonal);
   const savings: number[] = [];
+  const remainingFederal: number[] = [];
+  const remainingLocal: number[] = [];
   for (const deductibleCost of deductibleCosts) {
     const atCost = await taxesAt(deductibleCost, deductibleCost);
     savings.push(
       Math.max(0, atFlatRate.federal - atCost.federal) +
         Math.max(0, atFlatRate.local - atCost.local),
     );
+    remainingFederal.push(atCost.federal);
+    remainingLocal.push(atCost.local);
   }
-  return { tax: atFlatRate.federal + atFlatRate.local, savings };
+  return {
+    tax: atFlatRate.federal + atFlatRate.local,
+    taxableIncome: {
+      federal: atFlatRate.taxableFederal,
+      cantonal: atFlatRate.taxableCantonal,
+    },
+    savings,
+    remaining: { federal: remainingFederal, local: remainingLocal },
+  };
 };
 
 export const inParallel = async <Item, Result>(
