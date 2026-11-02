@@ -2,6 +2,7 @@ import Image from "next/image";
 import { BackgroundVideo } from "@/components/background_video";
 import { MatronConstructionCalculator } from "@/components/matron_construction_calculator";
 import { PlanSection } from "@/components/plan_section";
+import { PriceSection } from "@/components/price_section";
 
 const HomePage = () => (
   <>
@@ -22,6 +23,7 @@ const HomePage = () => (
           <MatronConstructionCalculator />
         </div>
       </div>
+      <PriceSection />
       <PlanSection />
     </main>
   </>
