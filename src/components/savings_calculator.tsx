@@ -52,7 +52,7 @@ const PercentCard = ({
     <div
       className={`${styles.card} @container flex min-w-0 flex-col justify-between p-4 md:only:col-span-2`}
     >
-      <p className="text-[11px] text-balance opacity-75">{children}</p>
+      <p className="text-xs text-balance">{children}</p>
       <p className="mt-1 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums md:text-[3.5rem]">
         {percent}%
       </p>
@@ -73,10 +73,7 @@ const AmountField = ({
   const fieldId = useId();
   return (
     <div className="min-w-0">
-      <label
-        htmlFor={fieldId}
-        className="block text-[11px] text-(--calculator-muted)"
-      >
+      <label htmlFor={fieldId} className="block text-xs">
         {children}
       </label>
       <div className="mt-1.5 flex min-h-11 items-center gap-2 rounded-xl border border-(--calculator-line-low) bg-(--calculator-wash) px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--calculator-ink)">
@@ -102,7 +99,7 @@ const AmountField = ({
 };
 
 const labelClassName =
-  "mt-3 border-t border-(--calculator-line-low) pt-2.5 text-[11px] opacity-75";
+  "mt-3 border-t border-(--calculator-line-low) pt-2.5 text-xs text-(--calculator-ink)";
 
 const amountClassName =
   "mt-1 text-[length:clamp(1.5rem,9cqw,2rem)] leading-none font-extralight tracking-tight tabular-nums [overflow-wrap:anywhere]";
@@ -169,9 +166,7 @@ export const SavingsCalculator = ({
           </div>
 
           <fieldset className="min-w-0">
-            <legend className="text-[11px] text-(--calculator-muted)">
-              Personnes dans votre foyer
-            </legend>
+            <legend className="text-xs">Personnes dans votre foyer</legend>
             <div className="mt-1.5 grid grid-cols-5 gap-1.5">
               {peopleChoices.map((choice) => (
                 <ChoiceButton
@@ -186,9 +181,7 @@ export const SavingsCalculator = ({
           </fieldset>
 
           <fieldset className="min-w-0">
-            <legend className="text-[11px] text-(--calculator-muted)">
-              Votre canton de résidence
-            </legend>
+            <legend className="text-xs">Votre canton de résidence</legend>
             <div className="mt-1.5 grid grid-cols-2 gap-1.5">
               <ChoiceButton
                 isSelected={canton === "VD"}
