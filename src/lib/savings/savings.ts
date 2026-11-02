@@ -1,4 +1,4 @@
-import { type Household, taxSavingOn } from "./tax_saving.ts";
+import { type Household, taxSavingOn, yearlyTaxOn } from "./tax_saving.ts";
 import {
   type Canton,
   roofInsulation,
@@ -25,74 +25,39 @@ export const positiveAmountOf = (typed: string): number | null => {
   return Number.isFinite(amount) && amount > 0 ? amount : null;
 };
 
-export type InvoiceSplit = "oneInvoice" | "perYear";
-
 export type Savings = {
   beforeDeadline: number;
-  oneInvoiceBeforeDeadline: number;
   afterDeadline: number;
-  invoiceSplit: InvoiceSplit;
-  cashBeforeDeadline: number;
-  cashAfterDeadline: number;
-  installment: number;
-  taxSaved: number;
-  subsidy: number;
   deductibleCost: number;
-  plusValue: number;
-  remaining: number;
+  invoiceYearsTax: number;
 };
 
-const bestInvoiceSplit = ({
+export const taxSavingOnInvoices = ({
   canton,
-  household,
+  people,
   income,
   deductibleCost,
-  invoiceYears,
+  invoiceCount,
 }: {
   canton: Canton;
-  household: Household;
+  people: People;
   income: number;
   deductibleCost: number;
-  invoiceYears: readonly number[];
-}): {
-  invoiceSplit: InvoiceSplit;
-  taxSaving: number;
-  oneInvoiceTaxSaving: number;
-} => {
-  const oneInvoiceTaxSaving = taxSavingOn({
+  invoiceCount: number;
+}): number =>
+  invoiceCount *
+  taxSavingOn({
     canton,
-    household,
+    household: householdOfPeople[people],
     income,
-    deductibleCost,
+    deductibleCost: deductibleCost / invoiceCount,
   });
-  const oneInvoice = {
-    invoiceSplit: "oneInvoice",
-    taxSaving: oneInvoiceTaxSaving,
-    oneInvoiceTaxSaving,
-  } as const;
-  if (invoiceYears.length < 2) {
-    return oneInvoice;
-  }
-  const perYear =
-    invoiceYears.length *
-    taxSavingOn({
-      canton,
-      household,
-      income,
-      deductibleCost: deductibleCost / invoiceYears.length,
-    });
-  return perYear > oneInvoiceTaxSaving
-    ? { invoiceSplit: "perYear", taxSaving: perYear, oneInvoiceTaxSaving }
-    : oneInvoice;
-};
 
 export const savingsOf = ({
   budget,
   deductibleShare,
   subsidisedSurface,
   invoiceYears,
-  bonusAmount,
-  installmentCount,
   canton,
   income,
   people,
@@ -101,8 +66,6 @@ export const savingsOf = ({
   deductibleShare: number;
   subsidisedSurface: number;
   invoiceYears: readonly number[];
-  bonusAmount: number;
-  installmentCount: number;
   canton: Canton;
   income: number;
   people: People;
@@ -116,29 +79,25 @@ export const savingsOf = ({
     cost: transformation.deductibleCost,
     surface: subsidisedSurface,
   });
-  const { invoiceSplit, taxSaving, oneInvoiceTaxSaving } = bestInvoiceSplit({
-    canton,
-    household: householdOfPeople[people],
-    income,
-    deductibleCost: insulation.deductibleCost,
-    invoiceYears,
-  });
-  const beforeDeadline = roundDown(insulation.subsidy + taxSaving);
-  const afterDeadline = roundDown(insulation.subsidy);
+  const taxSavingOn = (invoiceCount: number) =>
+    taxSavingOnInvoices({
+      canton,
+      people,
+      income,
+      deductibleCost: insulation.deductibleCost,
+      invoiceCount,
+    });
+  const taxSaving = Math.max(
+    taxSavingOn(1),
+    taxSavingOn(Math.max(1, invoiceYears.length)),
+  );
   return {
-    beforeDeadline,
-    oneInvoiceBeforeDeadline: roundDown(
-      insulation.subsidy + oneInvoiceTaxSaving,
-    ),
-    afterDeadline,
-    invoiceSplit,
-    cashBeforeDeadline: beforeDeadline + bonusAmount,
-    cashAfterDeadline: afterDeadline + bonusAmount,
-    installment: budget / installmentCount,
-    taxSaved: beforeDeadline - afterDeadline,
-    subsidy: afterDeadline,
+    beforeDeadline: roundDown(insulation.subsidy + taxSaving),
+    afterDeadline: roundDown(insulation.subsidy),
     deductibleCost: roundDown(insulation.deductibleCost),
-    plusValue: roundDown(transformation.plusValue),
-    remaining: roundDown(budget - beforeDeadline),
+    invoiceYearsTax: roundDown(
+      invoiceYears.length *
+        yearlyTaxOn({ canton, household: householdOfPeople[people], income }),
+    ),
   };
 };

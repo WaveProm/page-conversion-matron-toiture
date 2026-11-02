@@ -18,8 +18,6 @@ export type SavingsCalculatorProps = {
   deductibleShare: number;
   subsidisedSurface: number;
   invoiceYears: readonly number[];
-  bonusAmount: number;
-  installmentCount: number;
   defaultIncome: number;
   defaultPeople: People;
 };
@@ -96,8 +94,6 @@ export const SavingsCalculator = ({
   deductibleShare,
   subsidisedSurface,
   invoiceYears,
-  bonusAmount,
-  installmentCount,
   defaultIncome,
   defaultPeople,
 }: SavingsCalculatorProps) => {
@@ -124,8 +120,6 @@ export const SavingsCalculator = ({
             deductibleShare,
             subsidisedSurface,
             invoiceYears,
-            bonusAmount,
-            installmentCount,
             canton,
             income,
             people,
