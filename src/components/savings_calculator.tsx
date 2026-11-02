@@ -86,10 +86,10 @@ const AmountField = ({
 };
 
 const labelClassName =
-  "mt-4 border-t border-(--calculator-line-low) pt-3 text-[11px] opacity-75";
+  "mt-3 border-t border-(--calculator-line-low) pt-2.5 text-[11px] opacity-75";
 
 const amountClassName =
-  "mt-1 text-[length:clamp(1.5rem,9cqw,2.25rem)] leading-none font-extralight tracking-tight tabular-nums [overflow-wrap:anywhere]";
+  "mt-1 text-[length:clamp(1.5rem,9cqw,2rem)] leading-none font-extralight tracking-tight tabular-nums [overflow-wrap:anywhere]";
 
 export const SavingsCalculator = ({
   defaultBudget,
@@ -134,12 +134,12 @@ export const SavingsCalculator = ({
 
   return (
     <section className={styles.root}>
-      <h1 className="mb-4 text-2xl font-light tracking-tight sm:mb-5 sm:text-3xl">
-        Calculez vos économies.
+      <h1 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
+        Calculez vos économies
       </h1>
       <div className={styles.bento}>
-        <div className={`${styles.card} flex flex-col gap-4 p-4 sm:p-5`}>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <div className={`${styles.card} flex flex-col gap-3 p-4`}>
+          <div className="grid gap-3 sm:grid-cols-2">
             <AmountField
               step={100}
               value={typedIncome}
@@ -198,13 +198,13 @@ export const SavingsCalculator = ({
           {result ? (
             <>
               <p
-                className={`${styles.card} @container p-4 text-[length:clamp(3rem,14cqw,5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums sm:p-5`}
+                className={`${styles.card} @container p-4 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums`}
               >
                 -{wholePercentOf(result.savings.beforeDeadline, result.budget)}%
               </p>
               <div className="grid gap-(--calculator-gutter) md:grid-cols-2">
                 <article
-                  className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-gain) sm:p-5`}
+                  className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-gain)`}
                 >
                   <h2 className="flex items-center gap-2 text-[13px]">
                     <svg
@@ -231,7 +231,7 @@ export const SavingsCalculator = ({
                 </article>
 
                 <article
-                  className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-loss) sm:p-5`}
+                  className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-loss)`}
                 >
                   <h2 className="flex items-center gap-2 text-[13px]">
                     <svg
@@ -259,7 +259,7 @@ export const SavingsCalculator = ({
               </div>
 
               <p
-                className={`${styles.card} p-4 text-[13px] leading-relaxed text-(--calculator-loss) sm:p-5`}
+                className={`${styles.card} p-4 text-[13px] leading-relaxed text-(--calculator-loss)`}
               >
                 2027 est votre dernière année pour étaler votre déduction sur
                 deux ans. En 2028, il ne vous reste qu'un an. En 2029, votre
@@ -267,7 +267,7 @@ export const SavingsCalculator = ({
               </p>
             </>
           ) : (
-            <p className={`${styles.card} p-4 text-sm sm:p-5`}>
+            <p className={`${styles.card} p-4 text-sm`}>
               Indiquez votre revenu et votre budget pour obtenir votre résultat.
             </p>
           )}
