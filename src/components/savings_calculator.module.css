@@ -7,7 +7,6 @@
   --calculator-loss-bright: var(--savings-loss-bright, #ffd3ce);
   --calculator-line: var(--savings-line, rgb(190 222 232 / 0.18));
   --calculator-line-low: var(--savings-line-low, rgb(255 255 255 / 0.05));
-  --calculator-glass: var(--savings-glass, rgb(14 16 20 / 0.32));
   --calculator-card: var(--savings-card, rgb(255 255 255 / 0.03));
   --calculator-wash: var(--savings-wash, rgb(255 255 255 / 0.08));
   --calculator-selected: var(--savings-selected, var(--calculator-ink));
@@ -23,7 +22,6 @@
   gap: var(--calculator-gutter);
   padding: var(--calculator-gutter);
   border-radius: calc(var(--calculator-radius) + var(--calculator-gutter));
-  background: var(--calculator-glass);
   -webkit-backdrop-filter: blur(28px) saturate(1.2);
   backdrop-filter: blur(28px) saturate(1.2);
   box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
