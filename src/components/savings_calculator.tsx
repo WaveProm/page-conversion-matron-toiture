@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useState } from "react";
+import { wholePercentOf } from "@/components/savings_share";
 import { formatChf } from "@/lib/savings/format";
 import {
   type People,
@@ -113,23 +114,29 @@ export const SavingsCalculator = ({
   const canton: Canton = clickedCanton ?? answeredCanton ?? "VD";
   const income = positiveAmountOf(typedIncome);
   const budget = positiveAmountOf(typedBudget);
-  const savings =
+  const result =
     income === null || budget === null
       ? null
-      : savingsOf({
+      : {
           budget,
-          deductibleShare,
-          subsidisedSurface,
-          invoiceYears,
-          bonusAmount,
-          installmentCount,
-          canton,
-          income,
-          people,
-        });
+          savings: savingsOf({
+            budget,
+            deductibleShare,
+            subsidisedSurface,
+            invoiceYears,
+            bonusAmount,
+            installmentCount,
+            canton,
+            income,
+            people,
+          }),
+        };
 
   return (
     <section className={styles.root}>
+      <h1 className="mb-4 text-2xl font-light tracking-tight sm:mb-5 sm:text-3xl">
+        Calculez vos économies.
+      </h1>
       <div className={styles.bento}>
         <div className={`${styles.card} flex flex-col gap-4 p-4 sm:p-5`}>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -166,8 +173,11 @@ export const SavingsCalculator = ({
             </div>
           </fieldset>
 
-          <fieldset aria-label="Canton" className="min-w-0">
-            <div className="grid grid-cols-2 gap-1.5">
+          <fieldset className="min-w-0">
+            <legend className="text-[11px] text-(--calculator-muted)">
+              Votre canton de résidence
+            </legend>
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
               <ChoiceButton
                 isSelected={canton === "VD"}
                 onSelect={() => setClickedCanton("VD")}
@@ -185,8 +195,13 @@ export const SavingsCalculator = ({
         </div>
 
         <div aria-live="polite" className="grid gap-(--calculator-gutter)">
-          {savings ? (
+          {result ? (
             <>
+              <p
+                className={`${styles.card} @container p-4 text-[length:clamp(3rem,14cqw,5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums sm:p-5`}
+              >
+                -{wholePercentOf(result.savings.beforeDeadline, result.budget)}%
+              </p>
               <div className="grid gap-(--calculator-gutter) md:grid-cols-2">
                 <article
                   className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-gain) sm:p-5`}
@@ -205,13 +220,13 @@ export const SavingsCalculator = ({
                   <p
                     className={`${amountClassName} text-(--calculator-gain-bright)`}
                   >
-                    {formatChf(savings.beforeDeadline)}
+                    {formatChf(result.savings.beforeDeadline)}
                   </p>
                   <p className={labelClassName}>Défiscalisable : jusqu'à</p>
                   <p
                     className={`${amountClassName} text-(--calculator-gain-bright)`}
                   >
-                    {formatChf(savings.deductibleCost)}
+                    {formatChf(result.savings.deductibleCost)}
                   </p>
                 </article>
 
@@ -232,7 +247,7 @@ export const SavingsCalculator = ({
                   <p
                     className={`${amountClassName} text-(--calculator-loss-bright)`}
                   >
-                    {formatChf(savings.afterDeadline)}
+                    {formatChf(result.savings.afterDeadline)}
                   </p>
                   <p className={labelClassName}>Défiscalisable :</p>
                   <p
