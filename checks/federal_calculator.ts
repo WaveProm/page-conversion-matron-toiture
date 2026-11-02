@@ -139,6 +139,31 @@ const budgetListOf = (json: unknown): BudgetEntry[] | null => {
   return complete ? entries : null;
 };
 
+const readFields = [
+  "IncomeTaxFed",
+  "IncomeTaxCanton",
+  "IncomeTaxCity",
+  "TaxableIncomeFed",
+  "TaxableIncomeCanton",
+] as const;
+
+const numberAfter = (text: string, name: string): number | null => {
+  const match = new RegExp(`"${name}":(-?\\d+(?:\\.\\d+)?)`).exec(text);
+  return match ? Number(match[1]) : null;
+};
+
+const parsedOrSalvaged = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {
+      response: Object.fromEntries(
+        readFields.map((name) => [name, numberAfter(text, name)]),
+      ),
+    };
+  }
+};
+
 const pause = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -153,7 +178,8 @@ const postFederal = async <Reply>(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     })
-      .then((response) => response.json())
+      .then((response) => response.text())
+      .then(parsedOrSalvaged)
       .then(replyOf)
       .catch(() => null);
     if (reply !== null) return reply;
