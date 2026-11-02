@@ -5,6 +5,7 @@ import { flatRateDeduction, taxReadings } from "@/lib/savings/tax_saving";
 const defaultBudget = 344000;
 const deductibleAtDefaultBudget = 100000;
 const subsidisedSurface = 150;
+const bonusAmount = 2500;
 const deadline = "2029-01-01";
 
 const federalCourtRuling =
@@ -65,6 +66,11 @@ const genevaCouncilAnswer = "https://ge.ch/grandconseil/data/texte/Q04058A.pdf";
 const genevaRentalInformation = "https://www.ge.ch/document/415/telecharger";
 const genevaRentalIndex =
   "https://www.ge.ch/taux-donnees-fiscales/taux-adaptation-valeur-locative";
+
+const cecbPriceRomandeEnergie =
+  "https://www.romande-energie.ch/images/files/particuliers/economies-energies/re_fiche_cecb.pdf";
+const cecbPriceGland =
+  "https://www.gland.ch/fileadmin/documents/user_upload/18571_Presentation_CECB-CECB_Plus.pdf";
 
 const Proofs = () => {
   const readOn = formatIsoDate(taxReadings.readOn);
@@ -201,6 +207,24 @@ const Proofs = () => {
         <a href={vaudBuildingProgramme}>Vaud, Programme Bâtiments 2026, p. 4</a>{" "}
         et <a href={genevaInformation}>Genève, information 1/2021, p. 4</a>, lu
         le 30.10.2026.
+      </p>
+      <p>
+        CECB Plus : obligatoire dès CHF 10'000 de subvention de la mesure M-01.{" "}
+        <a href={vaudBuildingProgramme}>
+          Vaud, Programme Bâtiments 2026, p. 13
+        </a>{" "}
+        et <a href={genevaScale}>Genève, barème 2026, PDF p. 10</a>, lu le
+        02.11.2026.
+      </p>
+      <p>
+        Valeur du CECB Plus, {formatChf(bonusAmount)} : un ordre de grandeur,
+        CHF 2'200 TTC chez{" "}
+        <a href={cecbPriceRomandeEnergie}>
+          Romande Energie, novembre 2022, p. 3
+        </a>{" "}
+        et CHF 3'000 à 4'000 HT chez{" "}
+        <a href={cecbPriceGland}>Gland, 21.09.2024, PDF p. 17-18</a>, lu le
+        02.11.2026. Aucun prix officiel trouvé.
       </p>
       <p>
         Après le {formatDeadline(deadline)}, le montant reprend la subvention au
@@ -422,7 +446,7 @@ export const MatronConstructionCalculator = () => (
     deductibleShare={deductibleAtDefaultBudget / defaultBudget}
     subsidisedSurface={subsidisedSurface}
     invoiceYears={[2027, 2028]}
-    bonusAmount={2500}
+    bonusAmount={bonusAmount}
     installmentCount={5}
     deadline={deadline}
     cantons={[
@@ -489,7 +513,7 @@ export const MatronConstructionCalculator = () => (
       detail: [
         "Part déductible, subvention déduite : {deductibleCost}, le coût du même toit refait sans rehausse ni changement de pente. Elle se lit sur le devis, travail par travail.",
         "Part non déductible : {plusValue}.",
-        "Reste à payer, économie déduite : {remaining}.",
+        "Reste à payer, impôt économisé et subvention déduits : {remaining}.",
         "{invoiceSplit}",
         "Le même chantier, facturé dès le {deadline} : aucune économie d'impôt. Montant perdu : {taxSaved}.",
       ],
