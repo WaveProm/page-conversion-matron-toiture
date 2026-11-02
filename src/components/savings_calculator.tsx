@@ -66,16 +66,19 @@ const AmountField = ({
   minimum,
   step,
   value,
+  error,
   onChange,
   children,
 }: {
   minimum: number;
   step: number;
   value: string;
+  error: string | null;
   onChange: (value: string) => void;
   children: ReactNode;
 }) => {
   const fieldId = useId();
+  const errorId = `${fieldId}-error`;
   return (
     <div className="min-w-0">
       <label htmlFor={fieldId} className="block text-xs">
@@ -95,10 +98,21 @@ const AmountField = ({
           step={step}
           inputMode="numeric"
           value={value}
+          aria-invalid={error !== null}
+          aria-describedby={error === null ? undefined : errorId}
           onChange={(event) => onChange(event.target.value)}
           className="w-full min-w-0 bg-transparent text-base font-light tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
       </div>
+      {error !== null && (
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1.5 text-xs text-(--calculator-loss)"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 };
@@ -158,6 +172,11 @@ export const SavingsCalculator = ({
               minimum={minimumIncome}
               step={100}
               value={typedIncome}
+              error={
+                income === null
+                  ? "Indiquez un revenu d'au moins CHF 20'000."
+                  : null
+              }
               onChange={setTypedIncome}
             >
               Revenu annuel de votre foyer
@@ -166,6 +185,11 @@ export const SavingsCalculator = ({
               minimum={minimumBudget}
               step={1000}
               value={typedBudget}
+              error={
+                budget === null
+                  ? "Indiquez un budget d'au moins CHF 70'000."
+                  : null
+              }
               onChange={setTypedBudget}
             >
               Votre budget
@@ -206,8 +230,11 @@ export const SavingsCalculator = ({
           </fieldset>
         </div>
 
-        <div aria-live="polite" className="grid gap-(--calculator-gutter)">
-          {result ? (
+        <div
+          aria-live="polite"
+          className="grid gap-(--calculator-gutter) empty:absolute"
+        >
+          {result && (
             <>
               <div className="grid gap-(--calculator-gutter) empty:hidden md:grid-cols-2">
                 <PercentCard
@@ -291,11 +318,6 @@ export const SavingsCalculator = ({
                 déduction disparaît.
               </p>
             </>
-          ) : (
-            <p className={`${styles.card} p-4 text-sm`}>
-              Indiquez un revenu d'au moins CHF 20'000 et un budget d'au moins
-              CHF 70'000.
-            </p>
           )}
         </div>
       </div>
