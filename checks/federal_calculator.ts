@@ -3,7 +3,8 @@ import type { Canton } from "../src/lib/savings/works.ts";
 
 const federalRoute =
   "https://swisstaxcalculator.estv.admin.ch/delegate/ost-integration/v1/lg-proxy/operation/c3b67379_ESTV";
-const attempts = 5;
+const attempts = 10;
+const pauseBetweenAttempts = 2000;
 const concurrency = 8;
 
 type RentalValue = {
@@ -156,7 +157,7 @@ const postFederal = async <Reply>(
       .then(replyOf)
       .catch(() => null);
     if (reply !== null) return reply;
-    await pause(1000);
+    await pause(pauseBetweenAttempts);
   }
   process.stderr.write(
     `blocked: the federal calculator did not answer ${operation}\n`,
