@@ -29,7 +29,7 @@ export const PriceSection = () => (
           <figure className="mt-5 sm:mt-7">
             <figcaption className="text-[1.375rem] leading-8 font-medium tracking-tight text-balance sm:text-[1.75rem] sm:leading-9">
               <span className="whitespace-nowrap">+141 % à Genève</span> et{" "}
-              <span className="whitespace-nowrap">+132 % à Vaud</span> depuis
+              <span className="whitespace-nowrap">+133 % à Vaud</span> depuis
               2001.
             </figcaption>
             <div className="mt-4 sm:mt-5">
