@@ -35,7 +35,7 @@ export const PlanSection = () => (
     <PlanBackgroundVideo />
     <div className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6">
       <article className={`${styles.bento} bg-[rgb(14_16_20/0.32)] text-white`}>
-        <div className="p-3 sm:p-8">
+        <div className={`${styles.card} p-3 sm:p-8`}>
           <header className="flex items-start justify-between gap-4 border-b border-white/25 pb-4 sm:pb-5">
             <h2 className="text-[1.375rem] leading-8 font-medium tracking-tight sm:text-[1.75rem] sm:leading-9">
               Votre plan sérénité
