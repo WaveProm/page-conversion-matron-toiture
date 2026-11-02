@@ -52,7 +52,7 @@ const PercentCard = ({
     <div
       className={`${styles.card} @container flex min-w-0 flex-col justify-between p-4 md:only:col-span-2`}
     >
-      <p className="text-[11px] opacity-75">{children}</p>
+      <p className="text-[11px] text-balance opacity-75">{children}</p>
       <p className="mt-1 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums md:text-[3.5rem]">
         {percent}%
       </p>
