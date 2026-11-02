@@ -69,3 +69,10 @@ Sort:
 | Canton answered for the visitor | Server, copied in `SavingsCalculator` | Displayed canton | Effect on mount |
 | Displayed canton | Computed: clicked, then answered if offered, then the first offered | Canton buttons, `savingsOf`, tax tables view | None |
 | Amounts | Computed by `savingsOf` at render | Results, detail | None |
+
+## Amendments
+
+- `incomeOf` lives in `savings`, `textValuesOf` and `formatIsoDate` in `format`, because a JSX file calls functions and never hosts them.
+- `taxTablesOf` and `taxReadings` join the interface of `tax_saving`, for the tables view and the configuration.
+- The button groups are `fieldset` elements, as the lint rule on semantic elements requires.
+- The proofs reach `SavingsCalculator` through the prop `proofs`, so their markup stays on the server.

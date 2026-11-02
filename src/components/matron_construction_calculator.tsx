@@ -1,0 +1,373 @@
+import { SavingsCalculator } from "@/components/savings_calculator";
+import { formatChf, formatIsoDate } from "@/lib/savings/format";
+import { flatRateDeduction, taxReadings } from "@/lib/savings/tax_saving";
+
+const federalCourtRuling =
+  "https://search.bger.ch/ext/eurospider/live/de/php/aza/http/index.php?highlight_docid=aza%3A%2F%2F11-03-2026-9C_442-2025&lang=de&zoom=&type=show_document";
+const federalTaxDocumentation =
+  "https://www.estv2.admin.ch/stp/ds/f-besteuerung-eigenmietwerte-fr.pdf";
+const federalCouncilDecision =
+  "https://www.estv.admin.ch/fr/newnsb/yGTqBPowRqyVh0zPokW-q";
+const federalCalculator =
+  "https://swisstaxcalculator.estv.admin.ch/#/calculator/income-wealth-tax";
+const federalTaxRates =
+  "https://swisstaxcalculator.estv.admin.ch/#/taxdata/tax-rates";
+const federalLawArticle =
+  "https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_32";
+const federalSheetGeneva = "https://www.estv2.admin.ch/stp/kb/ge-fr.pdf";
+
+const vaudInstructions =
+  "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/aci/fichiers_pdf/21004_2025.pdf";
+const vaudRegulation =
+  "https://www.vd.ch/fileadmin/user_upload/themes/environnement/energie/fichiers_pdf/R%C3%A8glement_concernant_la_d%C3%A9duction_des_frais_relatifs_aux_immeubles_priv%C3%A9s.pdf";
+const vaudBuildingProgramme =
+  "https://www.vd.ch/fileadmin/user_upload/themes/environnement/energie/fichiers_pdf/conditions.PB2026.v.1.1.pdf";
+const vaudInterpellation =
+  "https://www.vd.ch/gc/depute-e-s/detail-objet/objet/26_INT_21/membre/280187";
+const vaudHouseholdBudget =
+  "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/statvd/Dom_20/Tableaux/T20.02.02.xlsx";
+const vaudFamilies =
+  "https://vd.ch/fileadmin/user_upload/organisation/dfin/statvd/Publications/Numerus/Numerus-07-2024_Familles-generations.pdf";
+const vaudHousing =
+  "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/statvd/Dom_09/Publications/Numerus-06-2015_logements-taille.pdf";
+
+const genevaNotice = "https://www.ge.ch/document/27481/telecharger";
+const genevaInformation = "https://www.ge.ch/document/23670/telecharger";
+const genevaScale = "https://www.ge.ch/document/35933/telecharger";
+const genevaAnnouncement =
+  "https://www.ge.ch/actualite/abolition-imposition-valeur-locative-entrera-vigueur-1er-janvier-2029-7-04-2026";
+const genevaTribunal =
+  "https://justice.ge.ch/apps/decis/fr/dccr/file//2021/0012/JTAPI_001269_2021_A_1039_2021.pdf";
+const genevaCouncilAnswer = "https://ge.ch/grandconseil/data/texte/Q04058A.pdf";
+const genevaRentalInformation = "https://www.ge.ch/document/415/telecharger";
+const genevaRentalIndex =
+  "https://www.ge.ch/taux-donnees-fiscales/taux-adaptation-valeur-locative";
+
+const Proofs = () => {
+  const readOn = formatIsoDate(taxReadings.readOn);
+  const vaud = flatRateDeduction("VD");
+  const geneva = flatRateDeduction("GE");
+  const { VD: vaudCommune, GE: genevaCommune } = taxReadings.communes;
+  return (
+    <>
+      <h3>Les chiffres utilisés</h3>
+      <p>
+        Part déductible : un toit refait avec gain de volume garde une part
+        déductible si le bâtiment reste debout. Ce qui rétablit l'état antérieur
+        se déduit, chaque travail sur la structure et la couverture s'examine
+        séparément, le reste est une plus-value. La règle vaut aussi pour
+        l'impôt cantonal et communal.{" "}
+        <a href={federalCourtRuling}>
+          Tribunal fédéral, 9C_442/2025, 11.03.2026, consid. 3.5, 3.6 et 4
+        </a>
+        , lu le 30.10.2026.
+      </p>
+      <p>
+        À Genève, une dépense mixte se ventile sur l'estimation de chaque
+        composante. <a href={genevaTribunal}>TAPI Genève, JTAPI/1269/2021</a>,
+        lu le 30.10.2026. L'échafaudage et les honoraires suivent le prorata des
+        travaux déductibles.{" "}
+        <a href={genevaNotice}>Genève, notice 1/2022, p. 2 et 12</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Référence de cette part : le coût du même toit refait sans rehausse ni
+        changement de pente, retenu par le tribunal cantonal et que le Tribunal
+        fédéral ne remet pas en cause.{" "}
+        <a href={federalCourtRuling}>9C_442/2025, consid. 3.4 et 3.6</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Part déductible, 30 % du budget : hypothèse prudente, aucune source
+        officielle ne donne de pourcentage. Les frais se répartissent sur le
+        devis entre une partie déductible et une partie non déductible.{" "}
+        <a href={federalTaxDocumentation}>
+          AFC, documentation fiscale, février 2026, p. 31
+        </a>
+        , lu le 30.10.2026.
+      </p>
+      <p>
+        Part non déductible : une extension et l'aménagement des combles sont
+        des plus-values.{" "}
+        <a href={vaudInstructions}>Vaud, instructions 2025, p. 7</a> et{" "}
+        <a href={genevaNotice}>Genève, notice 1/2022, p. 3</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Charpente et couverture : entretien déductible, pour un remplacement à
+        qualité équivalente.{" "}
+        <a href={vaudInstructions}>Vaud, instructions 2025, p. 7-8</a> et{" "}
+        <a href={genevaNotice}>Genève, notice 1/2022, p. 1 et 3</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Isolation du toit : déductible à 100 %.{" "}
+        <a href={vaudRegulation}>Vaud, règlement RDFIP, art. 4</a> et{" "}
+        <a href={genevaNotice}>Genève, notice 1/2022, p. 3</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Forfait d'entretien : les frais effectifs remplacent le forfait de
+        l'année, donc seul ce qui le dépasse économise de l'impôt. Pour ce
+        bâtiment, le forfait vaut 30 % de la valeur locative à l'impôt cantonal
+        vaudois, <a href={vaudInstructions}>Vaud, instructions 2025, p. 9</a>,
+        25 % à l'impôt cantonal genevois,{" "}
+        <a href={federalSheetGeneva}>AFC, feuille Genève</a>, et 20 % à l'impôt
+        fédéral,{" "}
+        <a href={federalTaxDocumentation}>
+          AFC, documentation fiscale, février 2026, p. 35
+        </a>{" "}
+        et <a href={genevaInformation}>Genève, information 1/2021, p. 4</a>, lu
+        le 30.10.2026.
+      </p>
+      <p>
+        Fin de la déduction d'entretien aux niveaux fédéral, cantonal et
+        communal, et de la déduction énergie à l'impôt fédéral : 01.01.2029.{" "}
+        <a href={federalCouncilDecision}>Conseil fédéral, 01.04.2026</a> et{" "}
+        <a href={genevaAnnouncement}>Genève, 07.04.2026</a>, lu le 30.10.2026.
+      </p>
+      <p>
+        La date de facturation est « en principe déterminante », d'où le
+        31.12.2028. <a href={vaudInstructions}>Vaud, instructions 2025, p. 7</a>{" "}
+        et <a href={genevaInformation}>Genève, information 1/2021, p. 5</a>, lu
+        le 30.10.2026.
+      </p>
+      <p>
+        Subvention : non comptée, une surélévation n'y ouvrant aucun droit ; un
+        préavis favorable de la Direction de l'énergie vaudoise peut l'ouvrir.{" "}
+        <a href={vaudBuildingProgramme}>
+          Vaud, Programme Bâtiments 2026, p. 13 et 14
+        </a>{" "}
+        et <a href={genevaScale}>Genève, barème 2026, p. 10</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Impôts et revenus imposables : lus au{" "}
+        <a href={federalCalculator}>
+          calculateur de l'Administration fédérale des contributions
+        </a>
+        , année fiscale {taxReadings.taxYear}, sans fortune et sans impôt
+        d'Église, lu le {readOn}.
+      </p>
+
+      <h3>La base de calcul</h3>
+      <p>
+        Ce que le visiteur ne donne pas est une moyenne vaudoise, et genevoise
+        pour la commune. Sans moyenne officielle, la page prend une hypothèse,
+        le dit, et choisit la valeur qui abaisse l'économie.
+      </p>
+      <p>
+        Revenu prérempli, CHF 118'700 : le revenu brut moyen d'un ménage de la
+        région lémanique, soit CHF 9'890.58 par mois en 2020-2021, multiplié par
+        12. Aucune moyenne n'est publiée pour le seul canton de Vaud.{" "}
+        <a href={vaudHouseholdBudget}>
+          OFS, Enquête sur le budget des ménages, tableau T20.02.02 de
+          Statistique Vaud
+        </a>
+        , lu le 30.10.2026.
+      </p>
+      <p>
+        Personnes dans le foyer : 1, une personne seule ; 2, un couple marié
+        sans enfant ; 3, un couple marié avec 1 enfant ; 4, avec 2 enfants ; 5
+        et plus, avec 3 enfants.
+      </p>
+      <p>
+        Ménage prérempli, couple marié avec 1 enfant : en Vaud, 26 % des ménages
+        sont des couples avec enfants et un quart des couples sans enfant, et
+        les ménages familiaux comptent un enfant dans 45 % des cas, deux dans 42
+        %, trois ou plus dans 13 %. Cela donne 0.86 enfant par couple, arrondi à
+        1. L'âge de {taxReadings.childAge} ans de chaque enfant est une
+        hypothèse.{" "}
+        <a href={vaudFamilies}>Statistique Vaud, Numerus 07-2024, p. 1</a>, lu
+        le 30.10.2026.
+      </p>
+      <p>
+        Second salaire : le revenu d'un couple se partage à 60 % et 40 %.
+        Hypothèse tirée du modèle le plus répandu en Vaud, l'un à 90-100 %,
+        l'autre à 50-89 %.{" "}
+        <a href={vaudFamilies}>Statistique Vaud, Numerus 07-2024, p. 2</a>, lu
+        le 30.10.2026.
+      </p>
+      <p>
+        Âge, {taxReadings.ownerAge} ans : aucune moyenne officielle de l'âge des
+        propriétaires n'a été trouvée. Cet âge abaisse l'économie, car les
+        cotisations de prévoyance y sont les plus hautes avant la retraite.
+      </p>
+      <p>
+        Commune : en Vaud, {vaudCommune.name}, taux {vaudCommune.rate}, pour une
+        moyenne de {vaudCommune.meanRate} sur {vaudCommune.communeCount}{" "}
+        communes ; à Genève, {genevaCommune.name}, taux {genevaCommune.rate},
+        pour une moyenne de {genevaCommune.meanRate} sur{" "}
+        {genevaCommune.communeCount} communes. Moyenne simple des taux 2026, lue
+        aux{" "}
+        <a href={federalTaxRates}>
+          données fiscales de l'Administration fédérale des contributions
+        </a>
+        , lu le {readOn}. Elle n'est pas pondérée par la population : Lausanne a
+        un taux de 78.5.
+      </p>
+      <p>
+        Logement : une maison individuelle de 180 m² habitables, hypothèse de 3
+        personnes à 60 m² par habitant, le chiffre vaudois de 2013 pour une
+        maison individuelle.{" "}
+        <a href={vaudHousing}>Statistique Vaud, Numerus 06-2015, p. 1</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Valeur locative en Vaud : CHF 29'170 pour 180 m², 0.91 pour un bâtiment
+        de 1943-1967, 1.02 pour Penthaz, 1.00 pour une maison individuelle, 130
+        % d'indexation, le dernier taux publié, celui de 2025. Cela donne{" "}
+        {formatChf(vaud.rentalValueFederal)} au fédéral et{" "}
+        {formatChf(vaud.rentalValueCantonal)} au cantonal, soit un forfait de{" "}
+        {formatChf(vaud.federal)} au fédéral et de {formatChf(vaud.cantonal)} au
+        cantonal.{" "}
+        <a href={vaudInstructions}>
+          Vaud, instructions 2025, p. 13-15, 18, 19 et 20
+        </a>
+        , lu le 30.10.2026.
+      </p>
+      <p>
+        Valeur locative à Genève : CHF 36'343 au barème officiel, 125.3 %
+        d'indexation, celle de 2025, sans abattement ni taux d'effort, ce qui
+        abaisse l'économie. Cela donne {formatChf(geneva.rentalValueFederal)},
+        soit un forfait de {formatChf(geneva.federal)} au fédéral et de{" "}
+        {formatChf(geneva.cantonal)} au cantonal.{" "}
+        <a href={genevaRentalInformation}>
+          Genève, information 5/2007, p. 6 du PDF
+        </a>
+        , <a href={genevaRentalIndex}>taux d'adaptation</a> et{" "}
+        <a href={federalTaxDocumentation}>AFC, février 2026, p. 28 du PDF</a>,
+        lu le 30.10.2026.
+      </p>
+      <p>Budget retenu, CHF 130'000 : hypothèse sans source officielle.</p>
+
+      <h3>Les tests contre le calculateur fédéral</h3>
+      <p>
+        Vaud : 900 cas, lus le 30.10.2026 : revenus de CHF 25'000 à CHF
+        1'200'000, budgets de CHF 61'000 à CHF 790'000. Écart maximal : CHF 179.
+      </p>
+      <p>
+        Genève : 800 cas, lus le 02.11.2026 : revenus de CHF 25'000 à CHF
+        1'200'000, budgets de CHF 60'000 à CHF 799'000. Écart maximal : CHF 70.
+      </p>
+      <p>
+        Chaque cas : part déductible de 30 % du budget, facture finale au plus
+        tard le 31.12.2028. Le résultat fédéral est la différence d'impôt, au
+        calculateur, entre le revenu imposable lu pour ce revenu brut exact et
+        ce même revenu moins ce que la part déductible ajoute au forfait. Il est
+        comparé au montant calculé par la fonction de cette page, sur des
+        valeurs exactes, avant arrondi. Tolérance : CHF 300 par cas.
+      </p>
+
+      <h3>Ce qui n'est pas prouvé et peut changer un montant</h3>
+      <p>
+        La part déductible : aucune clé officielle ne la fixe et aucune notice
+        vaudoise n'applique encore l'arrêt à un toit rehaussé. Une part qui ne
+        peut pas être établie n'est pas déduite, le contribuable en supporte le
+        risque. <a href={federalCourtRuling}>9C_442/2025, consid. 3.6</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        La démolition complète du bâtiment suivie d'une reconstruction reste
+        exclue. <a href={federalCourtRuling}>9C_442/2025, consid. 3.2</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        La qualité : un remplacement de meilleure qualité que l'existant
+        contient une part de plus-value, que le devis établit.
+      </p>
+      <p>
+        La base : un autre ménage, une autre commune, un autre âge, un autre
+        partage des salaires ou une autre valeur locative changent le revenu
+        imposable, le forfait et l'impôt.
+      </p>
+      <p>
+        Le revenu net du logement : la valeur locative moins le forfait et les
+        intérêts hypothécaires n'est pas ajoutée au revenu imposable, faute
+        d'une moyenne officielle de la dette hypothécaire. Quand ce solde est
+        positif, l'économie réelle est plus haute.
+      </p>
+      <p>
+        Les barèmes d'impôt 2027 et 2028 ne sont pas publiés. Les montants
+        reprennent l'année fiscale 2026.
+      </p>
+      <p>
+        Facturer un même chantier sur deux années n'est pas compté : aucune
+        source officielle ne le confirme.
+      </p>
+      <p>
+        La déduction énergie cantonale après 2028 : Vaud n'a publié aucune
+        décision trouvée. La ligne dès le 01.01.2029 ne la compte pas.{" "}
+        <a href={vaudInterpellation}>
+          Interpellation du 24.02.2026, sans réponse trouvée
+        </a>
+        , lu le 30.10.2026. Genève « envisage » de la maintenir, sans loi
+        trouvée.{" "}
+        <a href={genevaCouncilAnswer}>Réponse du Conseil d'Etat, 26.03.2025</a>,
+        lu le 30.10.2026.
+      </p>
+      <p>
+        Le report de la part énergie sur les périodes suivantes n'est pas
+        compté. Une déduction supérieure au revenu de l'année n'est comptée qu'à
+        hauteur de l'impôt de cette année.{" "}
+        <a href={federalLawArticle}>LIFD, art. 32</a>, lu le 30.10.2026.
+      </p>
+      <p>
+        L'isolation de la surface ajoutée, le surcoût d'un changement de pente
+        et l'effet du volume gagné sur la valeur locative ne sont pas comptés.
+      </p>
+      <p>Les aides communales ne sont pas comptées.</p>
+    </>
+  );
+};
+
+export const MatronConstructionCalculator = () => (
+  <SavingsCalculator
+    budget={130000}
+    deductibleShare={0.3}
+    subsidisedSurface={0}
+    deadline="2029-01-01"
+    cantons={[
+      { code: "VD", label: "Vaud" },
+      { code: "GE", label: "Genève" },
+    ]}
+    defaultIncome={118700}
+    defaultPeople="3"
+    text={{
+      incomeLabel: "Revenu annuel",
+      incomeUnit: "CHF",
+      peopleLabel: "Personnes dans le foyer",
+      cantonGroupLabel: "Canton",
+      beforeDeadlineLabel: "Économie avant le {deadline}",
+      afterDeadlineLabel: "Économie après le {deadline}",
+      missingIncome: "Indiquez le revenu pour obtenir le résultat.",
+      detail: [
+        "Budget du chantier : {budget}.",
+        "Part déductible, {deductibleShare} du budget : {deductibleCost}. Elle couvre la charpente, la couverture et l'isolation du toit.",
+        "Part non déductible, le volume gagné : {plusValue}.",
+        "Reste à payer, économie déduite : {remaining}.",
+        "La part de {deductibleShare} est une hypothèse prudente : la part réelle s'établit sur le devis.",
+        "Le même chantier, facturé dès le {deadline} : aucune économie d'impôt. Montant perdu : {lost}.",
+      ],
+      estimate:
+        "Estimation arrondie à la centaine inférieure : le montant dépend de votre déclaration d'impôt.",
+      proofsTitle: "Preuves et sources",
+      taxTables: {
+        summary: "{canton}, {household}",
+        householdLabels: {
+          "1": "personne seule",
+          "2": "couple marié, sans enfant",
+          "3": "couple marié, 1 enfant",
+          "4": "couple marié, 2 enfants",
+          "5+": "couple marié, 3 enfants",
+        },
+        interpolation: "Entre deux lignes, la page interpole.",
+        taxableIncomeTitle: "Revenus imposables",
+        taxableIncomeHeaders: ["Revenu brut", "Fédéral", "Cantonal"],
+        taxTitle: "Impôts par revenu imposable",
+        taxHeaders: ["Revenu", "Fédéral", "Cantonal et communal"],
+      },
+    }}
+    proofs={<Proofs />}
+  />
+);

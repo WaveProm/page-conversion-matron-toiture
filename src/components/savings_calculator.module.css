@@ -1,0 +1,16 @@
+.root {
+  --calculator-ink: var(--savings-ink, #111114);
+  --calculator-muted: var(--savings-muted, #5c5c66);
+  --calculator-line: var(--savings-line, #8e8e99);
+  --calculator-surface: var(--savings-surface, #ffffff);
+  --calculator-wash: var(--savings-wash, #f2f2f5);
+  --calculator-selected: var(--savings-selected, var(--calculator-ink));
+  --calculator-on-selected: var(
+    --savings-on-selected,
+    var(--calculator-surface)
+  );
+  --calculator-radius: var(--savings-radius, 0.625rem);
+  background: var(--calculator-surface);
+  color: var(--calculator-ink);
+  font-family: var(--savings-font, inherit);
+}
