@@ -13,6 +13,7 @@
       "!.next",
       "!dist",
       "!build",
+      "!public",
       "!src/lib/savings/tax_tables.json",
       "!checks/vaud_cases.json",
       "!checks/geneve_cases.json"
