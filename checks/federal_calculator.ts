@@ -164,6 +164,8 @@ const parsedOrSalvaged = (text: string): unknown => {
   }
 };
 
+const labelLanguages = ["FR", "DE", "IT", "EN"];
+
 const pause = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -176,7 +178,10 @@ const postFederal = async <Reply>(
     const reply = await fetch(`${federalRoute}/${operation}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        ...body,
+        Language: labelLanguages[attempt % labelLanguages.length],
+      }),
     })
       .then((response) => response.text())
       .then(parsedOrSalvaged)
