@@ -211,7 +211,7 @@ export const SavingsCalculator = ({
       <div aria-live="polite" className="flex flex-col gap-6">
         {savings ? (
           <>
-            <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8 [&>div:first-child>dd:first-of-type]:text-(--calculator-gain) [&>div:last-child]:text-(--calculator-loss)">
+            <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8 [&>div:first-child]:text-(--calculator-gain) [&>div:last-child]:text-(--calculator-loss)">
               {text.resultGroups.map(({ heading, results }) => (
                 <div key={heading}>
                   <dt className="font-medium">{fillText(heading, values)}</dt>
