@@ -41,6 +41,22 @@ const ChoiceButton = ({
   </button>
 );
 
+const PercentCard = ({
+  percent,
+  children,
+}: {
+  percent: string | null;
+  children: ReactNode;
+}) =>
+  percent === null ? null : (
+    <div className={`${styles.card} @container min-w-0 p-4 md:only:col-span-2`}>
+      <p className="text-[11px] opacity-75">{children}</p>
+      <p className="mt-1 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums md:text-[3.5rem]">
+        -{percent}%
+      </p>
+    </div>
+  );
+
 const AmountField = ({
   step,
   value,
@@ -191,21 +207,24 @@ export const SavingsCalculator = ({
         <div aria-live="polite" className="grid gap-(--calculator-gutter)">
           {result ? (
             <>
-              {result.savings.invoiceYearsTax > 0 && (
-                <div className={`${styles.card} @container p-4`}>
-                  <p className="text-[11px] opacity-75">
-                    Sur vos impôts 2027 et 2028 : jusqu'à
-                  </p>
-                  <p className="mt-1 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums">
-                    -
-                    {displayedPercentOf(
-                      result.savings.beforeDeadline,
-                      result.savings.invoiceYearsTax,
-                    )}
-                    %
-                  </p>
-                </div>
-              )}
+              <div className="grid gap-(--calculator-gutter) empty:hidden md:grid-cols-2">
+                <PercentCard
+                  percent={displayedPercentOf(
+                    result.savings.beforeDeadline,
+                    result.savings.invoiceYearsTax,
+                  )}
+                >
+                  Vos impôts
+                </PercentCard>
+                <PercentCard
+                  percent={displayedPercentOf(
+                    result.savings.beforeDeadline,
+                    result.budget,
+                  )}
+                >
+                  Votre économie cash
+                </PercentCard>
+              </div>
               <div className="grid gap-(--calculator-gutter) md:grid-cols-2">
                 <article
                   className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-gain)`}
