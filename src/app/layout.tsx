@@ -7,7 +7,9 @@ export const metadata: Metadata = {
 
 const RootLayout = ({ children }: LayoutProps<"/">) => (
   <html lang="fr">
-    <body>{children}</body>
+    <body className="min-h-dvh bg-neutral-950 text-white antialiased">
+      {children}
+    </body>
   </html>
 );
 

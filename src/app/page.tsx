@@ -1,9 +1,13 @@
+import { BackgroundVideo } from "@/components/background_video";
 import { MatronConstructionCalculator } from "@/components/matron_construction_calculator";
 
 const HomePage = () => (
-  <main className="mx-auto max-w-2xl px-4 py-12">
-    <MatronConstructionCalculator />
-  </main>
+  <>
+    <BackgroundVideo />
+    <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-14">
+      <MatronConstructionCalculator />
+    </main>
+  </>
 );
 
 export default HomePage;

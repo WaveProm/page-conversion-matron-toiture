@@ -1,18 +1,23 @@
 .root {
-  --calculator-ink: var(--savings-ink, #111114);
-  --calculator-muted: var(--savings-muted, #5c5c66);
-  --calculator-gain: var(--savings-gain, #166534);
-  --calculator-loss: var(--savings-loss, #b91c1c);
-  --calculator-line: var(--savings-line, #8e8e99);
-  --calculator-surface: var(--savings-surface, #ffffff);
-  --calculator-wash: var(--savings-wash, #f2f2f5);
+  --calculator-ink: var(--savings-ink, #f5f5f7);
+  --calculator-muted: var(--savings-muted, rgb(245 245 247 / 0.62));
+  --calculator-gain: var(--savings-gain, #6ee7a0);
+  --calculator-loss: var(--savings-loss, #ff7a70);
+  --calculator-line: var(--savings-line, rgb(255 255 255 / 0.14));
+  --calculator-glass: var(--savings-glass, rgb(22 22 26 / 0.55));
+  --calculator-wash: var(--savings-wash, rgb(255 255 255 / 0.08));
   --calculator-selected: var(--savings-selected, var(--calculator-ink));
-  --calculator-on-selected: var(
-    --savings-on-selected,
-    var(--calculator-surface)
-  );
-  --calculator-radius: var(--savings-radius, 0.625rem);
-  background: var(--calculator-surface);
+  --calculator-on-selected: var(--savings-on-selected, #0b0b0e);
+  --calculator-radius: var(--savings-radius, 1.75rem);
   color: var(--calculator-ink);
   font-family: var(--savings-font, inherit);
+}
+
+.glass {
+  background: var(--calculator-glass);
+  -webkit-backdrop-filter: blur(28px) saturate(1.2);
+  backdrop-filter: blur(28px) saturate(1.2);
+  border: 1px solid var(--calculator-line);
+  border-radius: var(--calculator-radius);
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
 }
