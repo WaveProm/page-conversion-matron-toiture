@@ -22,7 +22,7 @@ export const roundDown = (amount: number): number =>
 
 export const positiveAmountOf = (typed: string): number | null => {
   const amount = Number(typed);
-  return Number.isFinite(amount) && amount > 0 ? amount : null;
+  return amount > 0 && amount <= Number.MAX_SAFE_INTEGER ? amount : null;
 };
 
 export type Savings = {
