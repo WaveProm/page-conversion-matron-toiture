@@ -5,7 +5,6 @@ import { PlanSection } from "@/components/plan_section";
 
 const HomePage = () => (
   <>
-    <BackgroundVideo />
     <header className="absolute top-5 left-4 sm:top-6 sm:left-6">
       <Image
         src="/logo-matron-construction.svg"
@@ -17,8 +16,11 @@ const HomePage = () => (
       />
     </header>
     <main>
-      <div className="mx-auto min-h-svh w-full max-w-2xl px-4 pt-18 pb-5 sm:px-6 sm:pb-6 lg:pt-6">
-        <MatronConstructionCalculator />
+      <div className="relative">
+        <BackgroundVideo />
+        <div className="mx-auto min-h-svh w-full max-w-2xl px-4 pt-18 pb-5 sm:px-6 sm:pb-6 lg:pt-6">
+          <MatronConstructionCalculator />
+        </div>
       </div>
       <PlanSection />
     </main>

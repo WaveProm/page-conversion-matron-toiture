@@ -13,7 +13,7 @@ export const BackgroundVideo = () => {
   }, []);
 
   return (
-    <div aria-hidden="true" className="fixed inset-0 -z-10 bg-neutral-950">
+    <div aria-hidden="true" className="absolute inset-0 -z-10 bg-neutral-950">
       <video
         ref={videoRef}
         src="/background.mp4"
