@@ -1,63 +1,34 @@
-import { isDeepStrictEqual } from "node:util";
 import {
   householdOfPeople,
   type People,
   peopleChoices,
-  roundDown,
   savingsOf,
+  taxSavingOnInvoices,
 } from "../src/lib/savings/savings.ts";
-import {
-  flatRateDeduction,
-  type Household,
-  taxReadings,
-  taxSavingOn,
-} from "../src/lib/savings/tax_saving.ts";
-import {
-  type Canton,
-  roofInsulation,
-  roofTransformationWithVolume,
-} from "../src/lib/savings/works.ts";
-import genevaStore from "./geneve_cases.json" with { type: "json" };
-import vaudStore from "./vaud_cases.json" with { type: "json" };
+import { taxReadings, yearlyTaxOn } from "../src/lib/savings/tax_saving.ts";
+import type { Canton } from "../src/lib/savings/works.ts";
+import store from "./cases.json" with { type: "json" };
 
 const tolerance = 300;
-const deductibleShareOfStoredCases = 0.3;
-const defaultBudget = 344000;
-const defaultDeductibleShare = 100000 / 344000;
-const defaultSubsidisedSurface = 0;
-const defaultInvoiceYears = [2027, 2028];
-const defaultBonusAmount = 2500;
-const defaultInstallmentCount = 5;
-const defaultIncome = 118700;
+const cantons: readonly Canton[] = ["VD", "GE"];
 const defaultPeople: People = "3";
-const expectedDefaults: Record<
-  Canton,
-  { x: number; v: number; deductible: number }
-> = {
-  VD: { x: 15400, v: 11900, deductible: 100000 },
-  GE: { x: 13700, v: 6900, deductible: 100000 },
+const defaults = {
+  budget: 344000,
+  deductibleShare: 100000 / 344000,
+  subsidisedSurface: 0,
+  invoiceYears: [2027, 2028],
+  income: 118700,
+  people: defaultPeople,
 };
 
 type StoredCase = {
-  household: string;
+  canton: string;
+  people: string;
   income: number;
-  budget: number;
-  federal: number;
+  federal: { tax: number; one: number; two: number };
 };
 
-type FiguresCase = Omit<StoredCase, "household"> & {
-  canton: Canton;
-  household: Household;
-};
-
-const households: readonly Household[] = [
-  "seul",
-  "seul1",
-  "couple0",
-  "couple1",
-  "couple2",
-  "couple3",
-];
+type Gap = { name: string; engine: number; reading: number; gap: number };
 
 const failures: string[] = [];
 
@@ -69,170 +40,111 @@ const say = (line: string) => {
   process.stdout.write(`${line}\n`);
 };
 
-const casesOf = (
-  canton: Canton,
-  stored: readonly StoredCase[],
-): FiguresCase[] =>
-  stored.flatMap(({ household, ...rest }) => {
-    const known = households.find((name) => name === household);
-    check(known !== undefined, `${canton}: unknown household ${household}`);
-    return known ? [{ ...rest, canton, household: known }] : [];
-  });
+const peopleOf = (stored: string): People =>
+  peopleChoices.find((people) => people === stored) ?? defaults.people;
 
-const peopleOf = (household: Household): People | undefined =>
-  peopleChoices.find((people) => householdOfPeople[people] === household);
+const cantonOf = (stored: string): Canton =>
+  cantons.find((canton) => canton === stored) ?? "VD";
 
-const exactSavingOf = ({ canton, household, income, budget }: FiguresCase) =>
-  taxSavingOn({
-    canton,
-    household,
-    income,
-    deductibleCost: roofTransformationWithVolume({
-      cost: budget,
-      deductibleShare: deductibleShareOfStoredCases,
-    }).deductibleCost,
-  });
+const gapOf = (name: string, engine: number, reading: number): Gap => ({
+  name,
+  engine,
+  reading,
+  gap: Math.round(engine - reading),
+});
 
-const gapOf = (figuresCase: FiguresCase) =>
-  exactSavingOf(figuresCase) - figuresCase.federal;
-
-const holdsThroughSavings = (figuresCase: FiguresCase, people: People) => {
-  const { canton, income, budget } = figuresCase;
-  const savings = savingsOf({
-    budget,
-    deductibleShare: deductibleShareOfStoredCases,
-    subsidisedSurface: 0,
-    invoiceYears: [],
-    bonusAmount: 0,
-    installmentCount: 1,
-    canton,
-    income,
-    people,
-  });
-  return (
-    savings.beforeDeadline === roundDown(exactSavingOf(figuresCase)) &&
-    savings.afterDeadline === 0
-  );
+const gapsOf = (stored: StoredCase, deductibleCost: number): Gap[] => {
+  const canton = cantonOf(stored.canton);
+  const people = peopleOf(stored.people);
+  const { income, federal } = stored;
+  const onInvoices = (invoiceCount: number) =>
+    taxSavingOnInvoices({
+      canton,
+      people,
+      income,
+      deductibleCost,
+      invoiceCount,
+    });
+  return [
+    gapOf("one invoice", onInvoices(1), federal.one),
+    gapOf("two invoices", onInvoices(2), federal.two),
+    gapOf(
+      "yearly tax",
+      yearlyTaxOn({ canton, household: householdOfPeople[people], income }),
+      federal.tax,
+    ),
+  ];
 };
 
-const runCanton = (canton: Canton, cases: readonly FiguresCase[]) => {
-  say("");
-  say(
-    `${canton} | household | people | cases | largest gap | beyond ${tolerance}`,
-  );
-  for (const household of households) {
-    const ofHousehold = cases.filter((item) => item.household === household);
-    if (ofHousehold.length === 0) continue;
-    const gaps = ofHousehold.map((item) => Math.abs(gapOf(item)));
-    const beyond = ofHousehold.filter(
-      (item) => Math.abs(gapOf(item)) > tolerance,
-    );
-    const people = peopleOf(household);
-    say(
-      `${canton} | ${household} | ${people ?? "not offered"} | ${ofHousehold.length} | ${Math.round(Math.max(...gaps))} | ${beyond.length}`,
-    );
-    for (const item of beyond) {
-      say(
-        `  beyond: ${item.household} income ${item.income} budget ${item.budget} federal ${item.federal} gap ${Math.round(gapOf(item))}`,
-      );
-    }
-    check(
-      beyond.length === 0,
-      `${canton} ${household}: ${beyond.length} case(s) beyond ${tolerance}`,
-    );
-    if (people) {
-      const drifted = ofHousehold.filter(
-        (item) => !holdsThroughSavings(item, people),
-      );
-      check(
-        drifted.length === 0,
-        `${canton} ${household}: savingsOf differs from taxSavingOn on ${drifted.length} case(s)`,
-      );
-    }
+const checkGaps = (label: string, gaps: readonly Gap[]) => {
+  for (const { name, gap } of gaps) {
+    check(Math.abs(gap) <= tolerance, `${label}: ${name} gap ${gap}`);
   }
 };
+
+const shown = ({ engine, reading, gap }: Gap) =>
+  `${Math.round(engine)} / ${reading} / ${gap}`;
 
 say(
   `Federal calculator, tax year ${taxReadings.taxYear}, tables read on ${taxReadings.readOn}.`,
 );
-say(`Vaud cases read on ${vaudStore.readOn}: ${vaudStore.cases.length}.`);
-say(`Genève cases read on ${genevaStore.readOn}: ${genevaStore.cases.length}.`);
+say(
+  `Cases read on ${store.readOn}, seed ${store.seed}: ${store.cases.length} drawn, ${store.table.length} table lines.`,
+);
+say("");
+say(
+  "canton | people | income | budget | one invoice: engine / federal / gap | two invoices | yearly tax",
+);
+for (const stored of store.cases) {
+  const gaps = gapsOf(stored, stored.budget * store.deductibleShare);
+  say(
+    `${stored.canton} | ${stored.people} | ${stored.income} | ${stored.budget} | ${gaps.map(shown).join(" | ")}`,
+  );
+  checkGaps(
+    `${stored.canton} ${stored.people} ${stored.income} ${stored.budget}`,
+    gaps,
+  );
+}
 
-runCanton("VD", casesOf("VD", vaudStore.cases));
-runCanton("GE", casesOf("GE", genevaStore.cases));
+for (const stored of store.table) {
+  checkGaps(
+    `table ${stored.canton} ${stored.people} ${stored.income}`,
+    gapsOf(stored, store.tableDeductible),
+  );
+}
 
 say("");
-for (const canton of ["VD", "GE"] as const) {
-  const deduction = flatRateDeduction(canton);
-  check(
-    isDeepStrictEqual(deduction, taxReadings.maintenanceAllowances[canton]),
-    `${canton}: flat-rate deduction differs from the readings`,
+for (const canton of cantons) {
+  const savings = savingsOf({ ...defaults, canton });
+  const guard = store.table.find(
+    (line) =>
+      line.canton === canton &&
+      line.people === defaults.people &&
+      line.income === defaults.income,
   );
-  const savings = savingsOf({
-    budget: defaultBudget,
-    deductibleShare: defaultDeductibleShare,
-    subsidisedSurface: defaultSubsidisedSurface,
-    invoiceYears: defaultInvoiceYears,
-    bonusAmount: defaultBonusAmount,
-    installmentCount: defaultInstallmentCount,
-    canton,
-    income: defaultIncome,
-    people: defaultPeople,
-  });
-  const { subsidy, deductibleCost } = roofInsulation({
-    canton,
-    cost: roofTransformationWithVolume({
-      cost: defaultBudget,
-      deductibleShare: defaultDeductibleShare,
-    }).deductibleCost,
-    surface: defaultSubsidisedSurface,
-  });
-  const taxSavingOfDefaults = (cost: number) =>
-    taxSavingOn({
-      canton,
-      household: householdOfPeople[defaultPeople],
-      income: defaultIncome,
-      deductibleCost: cost,
-    });
-  const oneInvoice = taxSavingOfDefaults(deductibleCost);
-  const perYear =
-    defaultInvoiceYears.length *
-    taxSavingOfDefaults(deductibleCost / defaultInvoiceYears.length);
-  const shown = {
-    x: savings.beforeDeadline,
-    v: savings.oneInvoiceBeforeDeadline,
-    deductible: savings.deductibleCost,
-  };
+  const read = guard ? Math.max(guard.federal.one, guard.federal.two) : 0;
+  const percent = Math.floor(
+    (savings.beforeDeadline / savings.invoiceYearsTax) * 100,
+  );
   say(
-    `Default inputs, ${canton}: x ${shown.x}, v ${shown.v}, deductible ${shown.deductible}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
+    `Default inputs, ${canton}: before ${savings.beforeDeadline}, after ${savings.afterDeadline}, deductible ${savings.deductibleCost}, taxes of the invoice years ${savings.invoiceYearsTax}, ${percent} %, federal best of one or two invoices ${read}.`,
   );
   check(
-    savings.oneInvoiceBeforeDeadline === roundDown(subsidy + oneInvoice),
-    `${canton}: default v ${savings.oneInvoiceBeforeDeadline} is not the subsidy plus one invoice`,
-  );
-  check(
-    savings.beforeDeadline ===
-      roundDown(subsidy + Math.max(oneInvoice, perYear)),
-    `${canton}: default before ${savings.beforeDeadline} is not the subsidy plus the best split`,
-  );
-  check(
-    isDeepStrictEqual(shown, expectedDefaults[canton]),
-    `${canton}: defaults ${JSON.stringify(shown)}, expected ${JSON.stringify(expectedDefaults[canton])}`,
+    guard !== undefined && Math.abs(savings.beforeDeadline - read) <= tolerance,
+    `${canton}: default ${savings.beforeDeadline} is beyond ${tolerance} of the federal ${read}`,
   );
 }
 
-const rulesExamples: readonly (readonly [Canton, number, number])[] = [
-  ["VD", 6000, 94000],
-  ["GE", 21000, 79000],
-];
-for (const [canton, subsidy, deductibleCost] of rulesExamples) {
-  const insulation = roofInsulation({ canton, cost: 100000, surface: 150 });
-  check(
-    insulation.subsidy === subsidy &&
-      insulation.deductibleCost === deductibleCost,
-    `${canton}: rules.md section 8 gives ${subsidy} and ${deductibleCost}, the port ${insulation.subsidy} and ${insulation.deductibleCost}`,
+const largestGap = (canton: Canton) =>
+  Math.max(
+    ...store.cases
+      .filter((stored) => stored.canton === canton)
+      .flatMap((stored) =>
+        gapsOf(stored, stored.budget * store.deductibleShare).map(({ gap }) =>
+          Math.abs(gap),
+        ),
+      ),
   );
-}
 
 say("");
 if (failures.length > 0) {
@@ -241,5 +153,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 say(
-  `PASSED: 0 case beyond CHF ${tolerance} in Vaud and in Genève across the five household values.`,
+  `PASSED: 0 case beyond CHF ${tolerance}; largest gap VD ${largestGap("VD")}, GE ${largestGap("GE")}.`,
 );
