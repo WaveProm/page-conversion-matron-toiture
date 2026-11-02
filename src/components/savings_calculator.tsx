@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useState } from "react";
-import { wholePercentOf } from "@/components/savings_share";
+import { displayedPercentOf } from "@/components/savings_share";
 import { formatChf } from "@/lib/savings/format";
 import {
   type People,
@@ -200,7 +200,12 @@ export const SavingsCalculator = ({
               <p
                 className={`${styles.card} @container p-4 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums`}
               >
-                -{wholePercentOf(result.savings.beforeDeadline, result.budget)}%
+                -
+                {displayedPercentOf(
+                  result.savings.beforeDeadline,
+                  result.budget,
+                )}
+                %
               </p>
               <div className="grid gap-(--calculator-gutter) md:grid-cols-2">
                 <article

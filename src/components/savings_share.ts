@@ -1,2 +1,4 @@
-export const wholePercentOf = (part: number, whole: number): number =>
-  Math.floor((part / whole) * 100);
+export const displayedPercentOf = (part: number, whole: number): string => {
+  const tenths = Math.floor((part * 1000) / whole);
+  return (tenths / 10).toFixed(1).replace(".", ",");
+};
