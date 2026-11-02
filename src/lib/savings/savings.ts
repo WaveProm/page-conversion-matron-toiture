@@ -29,6 +29,7 @@ export type InvoiceSplit = "oneInvoice" | "perYear";
 
 export type Savings = {
   beforeDeadline: number;
+  oneInvoiceBeforeDeadline: number;
   afterDeadline: number;
   invoiceSplit: InvoiceSplit;
   cashBeforeDeadline: number;
@@ -53,10 +54,24 @@ const bestInvoiceSplit = ({
   income: number;
   deductibleCost: number;
   invoiceYears: readonly number[];
-}): { invoiceSplit: InvoiceSplit; taxSaving: number } => {
-  const oneInvoice = taxSavingOn({ canton, household, income, deductibleCost });
+}): {
+  invoiceSplit: InvoiceSplit;
+  taxSaving: number;
+  oneInvoiceTaxSaving: number;
+} => {
+  const oneInvoiceTaxSaving = taxSavingOn({
+    canton,
+    household,
+    income,
+    deductibleCost,
+  });
+  const oneInvoice = {
+    invoiceSplit: "oneInvoice",
+    taxSaving: oneInvoiceTaxSaving,
+    oneInvoiceTaxSaving,
+  } as const;
   if (invoiceYears.length < 2) {
-    return { invoiceSplit: "oneInvoice", taxSaving: oneInvoice };
+    return oneInvoice;
   }
   const perYear =
     invoiceYears.length *
@@ -66,9 +81,9 @@ const bestInvoiceSplit = ({
       income,
       deductibleCost: deductibleCost / invoiceYears.length,
     });
-  return perYear > oneInvoice
-    ? { invoiceSplit: "perYear", taxSaving: perYear }
-    : { invoiceSplit: "oneInvoice", taxSaving: oneInvoice };
+  return perYear > oneInvoiceTaxSaving
+    ? { invoiceSplit: "perYear", taxSaving: perYear, oneInvoiceTaxSaving }
+    : oneInvoice;
 };
 
 export const savingsOf = ({
@@ -101,7 +116,7 @@ export const savingsOf = ({
     cost: transformation.deductibleCost,
     surface: subsidisedSurface,
   });
-  const { invoiceSplit, taxSaving } = bestInvoiceSplit({
+  const { invoiceSplit, taxSaving, oneInvoiceTaxSaving } = bestInvoiceSplit({
     canton,
     household: householdOfPeople[people],
     income,
@@ -112,6 +127,9 @@ export const savingsOf = ({
   const afterDeadline = roundDown(insulation.subsidy);
   return {
     beforeDeadline,
+    oneInvoiceBeforeDeadline: roundDown(
+      insulation.subsidy + oneInvoiceTaxSaving,
+    ),
     afterDeadline,
     invoiceSplit,
     cashBeforeDeadline: beforeDeadline + bonusAmount,

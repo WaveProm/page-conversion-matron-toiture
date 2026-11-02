@@ -32,25 +32,10 @@ const defaultIncome = 118700;
 const defaultPeople: People = "3";
 const expectedDefaults: Record<
   Canton,
-  {
-    cashBefore: number;
-    deductible: number;
-    cashAfter: number;
-    installment: number;
-  }
+  { x: number; v: number; deductible: number }
 > = {
-  VD: {
-    cashBefore: 17900,
-    deductible: 100000,
-    cashAfter: 2500,
-    installment: 68800,
-  },
-  GE: {
-    cashBefore: 16200,
-    deductible: 100000,
-    cashAfter: 2500,
-    installment: 68800,
-  },
+  VD: { x: 15400, v: 11900, deductible: 100000 },
+  GE: { x: 13700, v: 6900, deductible: 100000 },
 };
 
 type StoredCase = {
@@ -214,18 +199,16 @@ for (const canton of ["VD", "GE"] as const) {
     defaultInvoiceYears.length *
     taxSavingOfDefaults(deductibleCost / defaultInvoiceYears.length);
   const shown = {
-    cashBefore: savings.cashBeforeDeadline,
+    x: savings.beforeDeadline,
+    v: savings.oneInvoiceBeforeDeadline,
     deductible: savings.deductibleCost,
-    cashAfter: savings.cashAfterDeadline,
-    installment: savings.installment,
   };
   say(
-    `Default inputs, ${canton}: cash before ${shown.cashBefore}, deductible ${shown.deductible}, cash after ${shown.cashAfter}, installment ${shown.installment}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
+    `Default inputs, ${canton}: x ${shown.x}, v ${shown.v}, deductible ${shown.deductible}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
   );
   check(
-    savings.taxSaved + savings.subsidy + defaultBonusAmount ===
-      shown.cashBefore,
-    `${canton}: tax ${savings.taxSaved}, subsidy ${savings.subsidy} and CECB ${defaultBonusAmount} do not add up to ${shown.cashBefore}`,
+    savings.oneInvoiceBeforeDeadline === roundDown(subsidy + oneInvoice),
+    `${canton}: default v ${savings.oneInvoiceBeforeDeadline} is not the subsidy plus one invoice`,
   );
   check(
     savings.beforeDeadline ===

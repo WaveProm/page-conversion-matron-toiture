@@ -50,6 +50,9 @@ export const textValuesOf = ({
   deadline: string;
 }): Record<string, string> => ({
   deadline: formatDeadline(deadline),
+  beforeDeadline: formatChf(savings.beforeDeadline),
+  oneInvoiceBeforeDeadline: formatChf(savings.oneInvoiceBeforeDeadline),
+  afterDeadline: formatChf(savings.afterDeadline),
   cashBeforeDeadline: formatChf(savings.cashBeforeDeadline),
   cashAfterDeadline: formatChf(savings.cashAfterDeadline),
   bonus: formatChf(bonusAmount),

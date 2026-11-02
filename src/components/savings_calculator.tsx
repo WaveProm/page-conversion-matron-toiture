@@ -1,7 +1,6 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useState } from "react";
-import { TaxTables, type TaxTablesText } from "@/components/tax_tables";
 import { fillText, textValuesOf } from "@/lib/savings/format";
 import {
   type People,
@@ -15,9 +14,13 @@ import styles from "./savings_calculator.module.css";
 
 type CantonChoice = { code: Canton; label: string };
 
-type LabelledAmount = { label: string; amount: string };
+type ResultAmount = { prefix?: string; amount: string };
 
-type ResultGroup = { heading: string; results: readonly LabelledAmount[] };
+type ResultRow = {
+  label: string;
+  deductible: ResultAmount;
+  cash: ResultAmount;
+};
 
 export type SavingsCalculatorText = {
   incomeLabel: string;
@@ -25,11 +28,10 @@ export type SavingsCalculatorText = {
   amountUnit: string;
   peopleLabel: string;
   cantonGroupLabel: string;
-  resultGroups: readonly ResultGroup[];
-  offer: readonly string[];
+  resultHeading: string;
+  resultColumns: { deductible: string; cash: string };
+  resultRows: readonly ResultRow[];
   missingAmounts: string;
-  proofsTitle: string;
-  taxTables: TaxTablesText;
 };
 
 export type SavingsCalculatorProps = {
@@ -44,7 +46,6 @@ export type SavingsCalculatorProps = {
   defaultIncome: number;
   defaultPeople: People;
   text: SavingsCalculatorText;
-  proofs: ReactNode;
 };
 
 const ChoiceButton = ({
@@ -104,6 +105,23 @@ const AmountField = ({
   );
 };
 
+const ResultCell = ({
+  column,
+  result,
+  values,
+}: {
+  column: string;
+  result: ResultAmount;
+  values: Readonly<Record<string, string>>;
+}) => (
+  <td className="mt-4 block text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums @xl:table-cell @xl:py-4 @xl:pr-4 @xl:align-bottom @xl:text-[length:clamp(2.25rem,6.5cqw,3rem)]">
+    <span className="mb-1 block text-sm leading-normal font-normal tracking-normal">
+      <span className="@xl:hidden">{column}</span> {result.prefix}
+    </span>{" "}
+    {fillText(result.amount, values)}
+  </td>
+);
+
 export const SavingsCalculator = ({
   defaultBudget,
   deductibleShare,
@@ -116,7 +134,6 @@ export const SavingsCalculator = ({
   defaultIncome,
   defaultPeople,
   text,
-  proofs,
 }: SavingsCalculatorProps) => {
   const [typedIncome, setTypedIncome] = useState(String(defaultIncome));
   const [typedBudget, setTypedBudget] = useState(String(defaultBudget));
@@ -211,49 +228,56 @@ export const SavingsCalculator = ({
       <div aria-live="polite" className="flex flex-col gap-6">
         {savings ? (
           <>
-            <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8 [&>div:first-child]:text-(--calculator-gain) [&>div:last-child]:text-(--calculator-loss)">
-              {text.resultGroups.map(({ heading, results }) => (
-                <div key={heading}>
-                  <dt className="font-medium">{fillText(heading, values)}</dt>
-                  {results.map(({ label, amount }) => (
-                    <dd
-                      key={label}
-                      className="mt-4 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums"
+            <h2 className="text-xl font-medium">{text.resultHeading}</h2>
+            <table className="block w-full @xl:table">
+              <thead className="hidden @xl:table-header-group">
+                <tr>
+                  <td />
+                  <th
+                    scope="col"
+                    className="pb-2 text-left align-bottom text-sm font-medium"
+                  >
+                    {text.resultColumns.deductible}
+                  </th>
+                  <th
+                    scope="col"
+                    className="pb-2 text-left align-bottom text-sm font-medium"
+                  >
+                    {text.resultColumns.cash}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="block @xl:table-row-group [&>tr:last-child]:text-(--calculator-loss) [&>tr:not(:last-child)]:text-(--calculator-gain)">
+                {text.resultRows.map(({ label, deductible, cash }) => (
+                  <tr
+                    key={label}
+                    className="block border-t border-(--calculator-line) py-4 @xl:table-row @xl:py-0"
+                  >
+                    <th
+                      scope="row"
+                      className="block text-left font-medium @xl:table-cell @xl:py-4 @xl:pr-4 @xl:align-bottom"
                     >
-                      <span className="mb-1 block text-sm leading-normal font-normal tracking-normal">
-                        {label}
-                      </span>{" "}
-                      {fillText(amount, values)}
-                    </dd>
-                  ))}
-                </div>
-              ))}
-            </dl>
-            <ul className="flex flex-col gap-1 text-sm">
-              {text.offer.map((line) => (
-                <li key={line}>{fillText(line, values)}</li>
-              ))}
-            </ul>
+                      {label}
+                    </th>
+                    <ResultCell
+                      column={text.resultColumns.deductible}
+                      result={deductible}
+                      values={values}
+                    />
+                    <ResultCell
+                      column={text.resultColumns.cash}
+                      result={cash}
+                      values={values}
+                    />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </>
         ) : (
           <p className="text-lg">{text.missingAmounts}</p>
         )}
       </div>
-
-      <details>
-        <summary className="cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink)">
-          {text.proofsTitle}
-        </summary>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-(--calculator-muted) [&_a]:text-(--calculator-ink) [&_a]:underline [&_a]:underline-offset-2 [&_h3]:mt-8 [&_h3]:font-medium [&_h3]:text-(--calculator-ink)">
-          {proofs}
-          <TaxTables
-            canton={canton.code}
-            cantonLabel={canton.label}
-            people={people}
-            text={text.taxTables}
-          />
-        </div>
-      </details>
     </section>
   );
 };
