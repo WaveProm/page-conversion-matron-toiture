@@ -4,9 +4,9 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import { displayedPercentOf } from "@/components/savings_share";
 import { formatChf } from "@/lib/savings/format";
 import {
+  enteredAmountOf,
   type People,
   peopleChoices,
-  positiveAmountOf,
   savingsOf,
 } from "@/lib/savings/savings";
 import { askVisitorCanton } from "@/lib/savings/visitor_canton";
@@ -59,12 +59,17 @@ const PercentCard = ({
     </div>
   );
 
+const minimumIncome = 20000;
+const minimumBudget = 70000;
+
 const AmountField = ({
+  minimum,
   step,
   value,
   onChange,
   children,
 }: {
+  minimum: number;
   step: number;
   value: string;
   onChange: (value: string) => void;
@@ -86,7 +91,7 @@ const AmountField = ({
         <input
           id={fieldId}
           type="number"
-          min={0}
+          min={minimum}
           step={step}
           inputMode="numeric"
           value={value}
@@ -123,8 +128,8 @@ export const SavingsCalculator = ({
   }, []);
 
   const canton: Canton = clickedCanton ?? answeredCanton ?? "VD";
-  const income = positiveAmountOf(typedIncome);
-  const budget = positiveAmountOf(typedBudget);
+  const income = enteredAmountOf(typedIncome, minimumIncome);
+  const budget = enteredAmountOf(typedBudget, minimumBudget);
   const result =
     income === null || budget === null
       ? null
@@ -150,6 +155,7 @@ export const SavingsCalculator = ({
         <div className={`${styles.card} flex flex-col gap-3 p-4`}>
           <div className="grid gap-3 sm:grid-cols-2">
             <AmountField
+              minimum={minimumIncome}
               step={100}
               value={typedIncome}
               onChange={setTypedIncome}
@@ -157,6 +163,7 @@ export const SavingsCalculator = ({
               Revenu annuel de votre foyer
             </AmountField>
             <AmountField
+              minimum={minimumBudget}
               step={1000}
               value={typedBudget}
               onChange={setTypedBudget}
@@ -286,7 +293,8 @@ export const SavingsCalculator = ({
             </>
           ) : (
             <p className={`${styles.card} p-4 text-sm`}>
-              Indiquez votre revenu et votre budget pour obtenir votre résultat.
+              Indiquez un revenu d'au moins CHF 20'000 et un budget d'au moins
+              CHF 70'000.
             </p>
           )}
         </div>

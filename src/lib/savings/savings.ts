@@ -20,9 +20,12 @@ export const householdOfPeople: Record<People, Household> = {
 export const roundDown = (amount: number): number =>
   Math.floor(amount / 100) * 100;
 
-export const positiveAmountOf = (typed: string): number | null => {
+export const enteredAmountOf = (
+  typed: string,
+  minimum: number,
+): number | null => {
   const amount = Number(typed);
-  return amount > 0 && amount <= Number.MAX_SAFE_INTEGER ? amount : null;
+  return amount >= minimum && amount <= Number.MAX_SAFE_INTEGER ? amount : null;
 };
 
 export type Savings = {
