@@ -9,13 +9,13 @@ const HomePage = () => (
       <Image
         src="/logo-matron-construction.svg"
         alt="MATRON CONSTRUCTION"
-        width={125}
-        height={28}
+        width={165}
+        height={37}
         priority
         className="invert"
       />
     </header>
-    <main className="mx-auto w-full max-w-2xl px-4 pt-16 pb-5 sm:px-6 sm:pb-6 lg:pt-6">
+    <main className="mx-auto w-full max-w-2xl px-4 pt-18 pb-5 sm:px-6 sm:pb-6 lg:pt-6">
       <MatronConstructionCalculator />
     </main>
   </>
