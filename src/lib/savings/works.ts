@@ -69,13 +69,16 @@ export const roofRaising = ({ cost }: { cost: number }): Work => ({
 
 export const roofTransformationWithVolume = ({
   cost,
-  deductibleAmount,
+  deductibleShare,
 }: {
   cost: number;
-  deductibleAmount: number;
-}): Work => ({
-  work: "transformation",
-  deductibleCost: deductibleAmount,
-  subsidy: 0,
-  plusValue: cost - deductibleAmount,
-});
+  deductibleShare: number;
+}): Work => {
+  const deductibleCost = cost * deductibleShare;
+  return {
+    work: "transformation",
+    deductibleCost,
+    subsidy: 0,
+    plusValue: cost - deductibleCost,
+  };
+};

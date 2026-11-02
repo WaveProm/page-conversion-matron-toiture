@@ -5,9 +5,9 @@ import { TaxTables, type TaxTablesText } from "@/components/tax_tables";
 import { fillText, formatChf, textValuesOf } from "@/lib/savings/format";
 import {
   type InvoiceSplit,
-  incomeOf,
   type People,
   peopleChoices,
+  positiveAmountOf,
   savingsOf,
 } from "@/lib/savings/savings";
 import { askVisitorCanton } from "@/lib/savings/visitor_canton";
@@ -20,12 +20,16 @@ type DetailLine = { line: string; source?: ReactNode };
 
 export type SavingsCalculatorText = {
   incomeLabel: string;
-  incomeUnit: string;
+  budgetLabel: string;
+  amountUnit: string;
   peopleLabel: string;
   cantonGroupLabel: string;
   beforeDeadlineLabel: string;
   afterDeadlineLabel: string;
-  missingIncome: string;
+  amountPrefix: string;
+  subsidyCondition: string;
+  offer: readonly string[];
+  missingAmounts: string;
   invoiceSplits: Readonly<Record<InvoiceSplit, string>>;
   detail: readonly DetailLine[];
   estimate: string;
@@ -34,10 +38,12 @@ export type SavingsCalculatorText = {
 };
 
 export type SavingsCalculatorProps = {
-  budget: number;
-  deductibleAmount: number;
+  defaultBudget: number;
+  deductibleShare: number;
   subsidisedSurface: number;
   invoiceYears: readonly number[];
+  bonusAmount: number;
+  installmentCount: number;
   deadline: string;
   cantons: readonly [CantonChoice, ...CantonChoice[]];
   defaultIncome: number;
@@ -65,11 +71,51 @@ const ChoiceButton = ({
   </button>
 );
 
+const AmountField = ({
+  label,
+  unit,
+  step,
+  value,
+  onChange,
+}: {
+  label: string;
+  unit: string;
+  step: number;
+  value: string;
+  onChange: (value: string) => void;
+}) => {
+  const fieldId = useId();
+  return (
+    <div>
+      <label htmlFor={fieldId} className="block text-sm">
+        {label}
+      </label>
+      <div className="mt-2 flex min-h-12 items-center gap-2 rounded-(--calculator-radius) border border-(--calculator-line) px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--calculator-ink)">
+        <span aria-hidden="true" className="text-(--calculator-muted)">
+          {unit}
+        </span>
+        <input
+          id={fieldId}
+          type="number"
+          min={0}
+          step={step}
+          inputMode="numeric"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="w-full min-w-0 bg-transparent tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        />
+      </div>
+    </div>
+  );
+};
+
 export const SavingsCalculator = ({
-  budget,
-  deductibleAmount,
+  defaultBudget,
+  deductibleShare,
   subsidisedSurface,
   invoiceYears,
+  bonusAmount,
+  installmentCount,
   deadline,
   cantons,
   defaultIncome,
@@ -78,10 +124,10 @@ export const SavingsCalculator = ({
   proofs,
 }: SavingsCalculatorProps) => {
   const [typedIncome, setTypedIncome] = useState(String(defaultIncome));
+  const [typedBudget, setTypedBudget] = useState(String(defaultBudget));
   const [people, setPeople] = useState(defaultPeople);
   const [clickedCanton, setClickedCanton] = useState<Canton | null>(null);
   const [answeredCanton, setAnsweredCanton] = useState<Canton | null>(null);
-  const incomeFieldId = useId();
 
   useEffect(() => {
     void askVisitorCanton().then(setAnsweredCanton);
@@ -90,15 +136,18 @@ export const SavingsCalculator = ({
   const canton =
     cantons.find(({ code }) => code === (clickedCanton ?? answeredCanton)) ??
     cantons[0];
-  const income = incomeOf(typedIncome);
+  const income = positiveAmountOf(typedIncome);
+  const budget = positiveAmountOf(typedBudget);
   const savings =
-    income === null
+    income === null || budget === null
       ? null
       : savingsOf({
           budget,
-          deductibleAmount,
+          deductibleShare,
           subsidisedSurface,
           invoiceYears,
+          bonusAmount,
+          installmentCount,
           canton: canton.code,
           income,
           people,
@@ -106,9 +155,10 @@ export const SavingsCalculator = ({
   const values = savings
     ? textValuesOf({
         savings,
-        budget,
         invoiceYears,
         invoiceSplits: text.invoiceSplits,
+        bonusAmount,
+        installmentCount,
         deadline,
       })
     : {};
@@ -117,51 +167,63 @@ export const SavingsCalculator = ({
     <section
       className={`${styles.root} @container flex flex-col gap-10 leading-normal`}
     >
-      <div aria-live="polite">
+      <div aria-live="polite" className="flex flex-col gap-4">
         {savings ? (
-          <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8">
-            <div>
-              <dt className="text-sm">
-                {fillText(text.beforeDeadlineLabel, values)}
-              </dt>
-              <dd className="mt-2 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums">
-                {formatChf(savings.beforeDeadline)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-(--calculator-muted)">
-                {fillText(text.afterDeadlineLabel, values)}
-              </dt>
-              <dd className="mt-2 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap text-(--calculator-muted) tabular-nums">
-                {formatChf(savings.afterDeadline)}
-              </dd>
-            </div>
-          </dl>
+          <>
+            <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8">
+              <div>
+                <dt className="text-sm">
+                  {fillText(text.beforeDeadlineLabel, values)}
+                </dt>
+                <dd className="mt-2 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums">
+                  <span className="mb-1 block text-base leading-normal font-normal tracking-normal">
+                    {text.amountPrefix}
+                  </span>{" "}
+                  {formatChf(savings.beforeDeadline)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-(--calculator-muted)">
+                  {fillText(text.afterDeadlineLabel, values)}
+                </dt>
+                <dd className="mt-2 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap text-(--calculator-muted) tabular-nums">
+                  <span className="mb-1 block text-base leading-normal font-normal tracking-normal">
+                    {text.amountPrefix}
+                  </span>{" "}
+                  {formatChf(savings.afterDeadline)}
+                </dd>
+              </div>
+            </dl>
+            <p className="text-sm text-(--calculator-muted)">
+              {text.subsidyCondition}
+            </p>
+            <ul className="flex flex-col gap-1 border-t border-(--calculator-line) pt-4">
+              {text.offer.map((line) => (
+                <li key={line}>{fillText(line, values)}</li>
+              ))}
+            </ul>
+          </>
         ) : (
-          <p className="text-lg">{text.missingIncome}</p>
+          <p className="text-lg">{text.missingAmounts}</p>
         )}
       </div>
 
       <div className="flex flex-col gap-5">
-        <div>
-          <label htmlFor={incomeFieldId} className="block text-sm">
-            {text.incomeLabel}
-          </label>
-          <div className="mt-2 flex min-h-12 items-center gap-2 rounded-(--calculator-radius) border border-(--calculator-line) px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--calculator-ink)">
-            <span aria-hidden="true" className="text-(--calculator-muted)">
-              {text.incomeUnit}
-            </span>
-            <input
-              id={incomeFieldId}
-              type="number"
-              min={0}
-              step={100}
-              inputMode="numeric"
-              value={typedIncome}
-              onChange={(event) => setTypedIncome(event.target.value)}
-              className="w-full min-w-0 bg-transparent tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-            />
-          </div>
+        <div className="grid gap-5 @xl:grid-cols-2">
+          <AmountField
+            label={text.incomeLabel}
+            unit={text.amountUnit}
+            step={100}
+            value={typedIncome}
+            onChange={setTypedIncome}
+          />
+          <AmountField
+            label={text.budgetLabel}
+            unit={text.amountUnit}
+            step={1000}
+            value={typedBudget}
+            onChange={setTypedBudget}
+          />
         </div>
 
         <fieldset className="min-w-0">

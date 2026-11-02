@@ -20,9 +20,9 @@ export const householdOfPeople: Record<People, Household> = {
 export const roundDown = (amount: number): number =>
   Math.floor(amount / 100) * 100;
 
-export const incomeOf = (typed: string): number | null => {
-  const income = Number(typed);
-  return Number.isFinite(income) && income > 0 ? income : null;
+export const positiveAmountOf = (typed: string): number | null => {
+  const amount = Number(typed);
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
 };
 
 export type InvoiceSplit = "oneInvoice" | "perYear";
@@ -31,6 +31,8 @@ export type Savings = {
   beforeDeadline: number;
   afterDeadline: number;
   invoiceSplit: InvoiceSplit;
+  totalAdvantage: number;
+  installment: number;
   lost: number;
   subsidy: number;
   deductibleCost: number;
@@ -70,24 +72,28 @@ const bestInvoiceSplit = ({
 
 export const savingsOf = ({
   budget,
-  deductibleAmount,
+  deductibleShare,
   subsidisedSurface,
   invoiceYears,
+  bonusAmount,
+  installmentCount,
   canton,
   income,
   people,
 }: {
   budget: number;
-  deductibleAmount: number;
+  deductibleShare: number;
   subsidisedSurface: number;
   invoiceYears: readonly number[];
+  bonusAmount: number;
+  installmentCount: number;
   canton: Canton;
   income: number;
   people: People;
 }): Savings => {
   const transformation = roofTransformationWithVolume({
     cost: budget,
-    deductibleAmount,
+    deductibleShare,
   });
   const insulation = roofInsulation({
     canton,
@@ -107,6 +113,8 @@ export const savingsOf = ({
     beforeDeadline,
     afterDeadline,
     invoiceSplit,
+    totalAdvantage: beforeDeadline + bonusAmount,
+    installment: budget / installmentCount,
     lost: beforeDeadline - afterDeadline,
     subsidy: afterDeadline,
     deductibleCost: roundDown(insulation.deductibleCost),

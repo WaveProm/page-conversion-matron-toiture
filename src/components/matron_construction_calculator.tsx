@@ -1,8 +1,11 @@
 import { SavingsCalculator } from "@/components/savings_calculator";
-import { formatChf, formatIsoDate } from "@/lib/savings/format";
+import { formatChf, formatDeadline, formatIsoDate } from "@/lib/savings/format";
 import { flatRateDeduction, taxReadings } from "@/lib/savings/tax_saving";
 
-const deductibleAmount = 100000;
+const defaultBudget = 344000;
+const deductibleAtDefaultBudget = 100000;
+const subsidisedSurface = 150;
+const deadline = "2029-01-01";
 
 const federalCourtRuling =
   "https://search.bger.ch/ext/eurospider/live/de/php/aza/http/index.php?highlight_docid=aza%3A%2F%2F11-03-2026-9C_442-2025&lang=de&zoom=&type=show_document";
@@ -16,6 +19,8 @@ const federalCalculator =
   "https://swisstaxcalculator.estv.admin.ch/#/calculator/income-wealth-tax";
 const federalTaxRates =
   "https://swisstaxcalculator.estv.admin.ch/#/taxdata/tax-rates";
+const buildingProgrammeChange =
+  "https://endk.ch/fr/lendk-pose-des-jalons-importants-pour-le-nouveau-programme-batiments/";
 const federalLawArticle =
   "https://www.fedlex.admin.ch/eli/cc/1991/1184_1184_1184/fr#art_32";
 const federalSheetGeneva = "https://www.estv2.admin.ch/stp/kb/ge-fr.pdf";
@@ -34,6 +39,20 @@ const vaudFamilies =
   "https://vd.ch/fileadmin/user_upload/organisation/dfin/statvd/Publications/Numerus/Numerus-07-2024_Familles-generations.pdf";
 const vaudHousing =
   "https://www.vd.ch/fileadmin/user_upload/organisation/dfin/statvd/Dom_09/Publications/Numerus-06-2015_logements-taille.pdf";
+
+const medianLignum =
+  "https://www.lignum.ch/files/images/Downloads_francais/Shop/22_surelevations_en_bois.pdf";
+const medianHilo = "https://www.hilo-architectes.ch/architecte/lausanne";
+const medianBern =
+  "https://entscheidsuche.ch/docs/BE_Verwaltungsgericht/BE_VG_001_100-2020-43_2022-08-15.pdf";
+const medianStGallen =
+  "https://entscheidsuche.ch/docs/SG_Gerichte/SG_VWEK_001_I-1-2023-233--234_2024-05-31.pdf";
+const medianSolothurn =
+  "https://entscheidsuche.ch/docs/SO_Omni/SO_STG_001_SGSTA-2010-24_2011-01-31.html";
+const medianImmobilienHub =
+  "https://immobilienhub.ch/haus-aufstocken-kosten-rechner/";
+const medianBeobachter =
+  "https://beobachter.ch/sites/default/files/fileadmin/dateien/pdf/artikel/Infografik_Hausbau_Renovation.pdf";
 
 const genevaNotice = "https://www.ge.ch/document/27481/telecharger";
 const genevaInformation = "https://www.ge.ch/document/23670/telecharger";
@@ -58,9 +77,8 @@ const Proofs = () => {
       <p>
         Part déductible : un toit refait avec gain de volume garde une part
         déductible si le bâtiment reste debout. Ce qui rétablit l'état antérieur
-        se déduit, chaque travail sur la structure et la couverture s'examine
-        séparément, le reste est une plus-value. La règle vaut aussi pour
-        l'impôt cantonal et communal.{" "}
+        se déduit, chaque travail s'examine séparément, le reste est une
+        plus-value. La règle vaut aussi pour l'impôt cantonal et communal.{" "}
         <a href={federalCourtRuling}>
           Tribunal fédéral, 9C_442/2025, 11.03.2026, consid. 3.5, 3.6 et 4
         </a>
@@ -75,11 +93,13 @@ const Proofs = () => {
         30.10.2026.
       </p>
       <p>
-        Part déductible, {formatChf(deductibleAmount)} : le coût du même toit
-        refait sans rehausse ni changement de pente, retenu par le tribunal
-        cantonal et que le Tribunal fédéral ne remet pas en cause.{" "}
-        <a href={federalCourtRuling}>9C_442/2025, consid. 3.4 et 3.6</a>, lu le
-        30.10.2026. Ce montant est une donnée d'exemple, et non un chiffre
+        Part déductible, {formatChf(deductibleAtDefaultBudget)} pour un budget
+        de {formatChf(defaultBudget)}, puis la même proportion du budget saisi :
+        le coût du même toit refait sans rehausse ni changement de pente, retenu
+        par le tribunal cantonal et que le Tribunal fédéral ne remet pas en
+        cause. <a href={federalCourtRuling}>9C_442/2025, consid. 3.4 et 3.6</a>,
+        lu le 30.10.2026. {formatChf(deductibleAtDefaultBudget)} sur{" "}
+        {subsidisedSurface} m² est le chiffre de l'entreprise, et non un chiffre
         officiel.
       </p>
       <p>
@@ -96,23 +116,21 @@ const Proofs = () => {
         30.10.2026.
       </p>
       <p>
-        Part non déductible : une extension et l'aménagement des combles sont
-        des plus-values.{" "}
-        <a href={vaudInstructions}>Vaud, instructions 2025, p. 7</a> et{" "}
-        <a href={genevaNotice}>Genève, notice 1/2022, p. 3</a>, lu le
+        Part non déductible : ce qui ajoute du volume ou de la valeur est une
+        plus-value. <a href={vaudInstructions}>Vaud, instructions 2025, p. 7</a>{" "}
+        et <a href={genevaNotice}>Genève, notice 1/2022, p. 3</a>, lu le
         30.10.2026.
       </p>
       <p>
-        Charpente et couverture : entretien déductible, pour un remplacement à
-        qualité équivalente.{" "}
+        Entretien : déductible, pour un remplacement à qualité équivalente.{" "}
         <a href={vaudInstructions}>Vaud, instructions 2025, p. 7-8</a> et{" "}
         <a href={genevaNotice}>Genève, notice 1/2022, p. 1 et 3</a>, lu le
         30.10.2026.
       </p>
       <p>
-        Isolation du toit : déductible à 100 %.{" "}
-        <a href={vaudRegulation}>Vaud, règlement RDFIP, art. 4</a> et{" "}
-        <a href={genevaNotice}>Genève, notice 1/2022, p. 3</a>, lu le
+        Économie d'énergie : déductible à 100 %, sous déduction de la
+        subvention. <a href={vaudRegulation}>Vaud, règlement RDFIP, art. 4</a>{" "}
+        et <a href={genevaNotice}>Genève, notice 1/2022, p. 3</a>, lu le
         30.10.2026.
       </p>
       <p>
@@ -151,12 +169,44 @@ const Proofs = () => {
         30.10.2026.
       </p>
       <p>
-        Subvention : non comptée, une surélévation n'y ouvrant aucun droit ; un
-        préavis favorable de la Direction de l'énergie vaudoise peut l'ouvrir.{" "}
+        Subvention : {subsidisedSurface} m² à CHF 40/m² en Vaud et à CHF 140/m²
+        à Genève.{" "}
+        <a href={vaudBuildingProgramme}>
+          Vaud, Programme Bâtiments 2026, p. 13
+        </a>{" "}
+        et <a href={genevaScale}>Genève, barème 2026, p. 10</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Seuls les m² sur des parties déjà chauffées comptent, et un toit
+        rehaussé n'ouvre aucun droit ; en Vaud, un préavis favorable de la
+        Direction de l'énergie peut l'ouvrir. Autres conditions : bâtiment
+        d'avant 2000, valeur U de 0.20 W/m²K, gain de valeur U de 0.07 W/m²K au
+        moins.{" "}
         <a href={vaudBuildingProgramme}>
           Vaud, Programme Bâtiments 2026, p. 13 et 14
         </a>{" "}
         et <a href={genevaScale}>Genève, barème 2026, p. 10</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Plafond : 50 % des travaux, compté ici sur la part déductible.{" "}
+        <a href={vaudBuildingProgramme}>Vaud, Programme Bâtiments 2026, p. 4</a>{" "}
+        et <a href={genevaScale}>Genève, barème 2026, p. 4</a>, lu le
+        30.10.2026.
+      </p>
+      <p>
+        Subvention et déduction se cumulent, mais seul le coût resté à charge se
+        déduit.{" "}
+        <a href={vaudBuildingProgramme}>Vaud, Programme Bâtiments 2026, p. 4</a>{" "}
+        et <a href={genevaInformation}>Genève, information 1/2021, p. 4</a>, lu
+        le 30.10.2026.
+      </p>
+      <p>
+        Après le {formatDeadline(deadline)}, le montant reprend la subvention au
+        barème 2026, le dernier publié : les subventions ne s'arrêtent pas en
+        2028, mais le Programme Bâtiments change de bases.{" "}
+        <a href={buildingProgrammeChange}>EnDK, 28.08.2026</a>, lu le
         30.10.2026.
       </p>
       <p>
@@ -257,6 +307,24 @@ const Proofs = () => {
         <a href={federalTaxDocumentation}>AFC, février 2026, p. 28 du PDF</a>,
         lu le 30.10.2026.
       </p>
+      <p>
+        Budget prérempli, {formatChf(defaultBudget)} : médiane de 11 prix
+        suisses, tirés de 8 sources : <a href={medianLignum}>Lignum</a>,{" "}
+        <a href={medianHilo}>HILO</a>,{" "}
+        <a href={medianBern}>Tribunal administratif bernois, 100.2020.43</a>,{" "}
+        <a href={medianStGallen}>
+          commission de recours saint-galloise, I/1-2023/233
+        </a>
+        , <a href={medianSolothurn}>Tribunal fiscal soleurois, SGSTA.2010.24</a>
+        , <a href={federalCourtRuling}>Tribunal fédéral, 9C_442/2025</a>,{" "}
+        <a href={medianImmobilienHub}>ImmobilienHub</a> et{" "}
+        <a href={medianBeobachter}>Beobachter</a>, lu le 02.11.2026. À remplacer
+        par le budget du projet.
+      </p>
+      <p>
+        Surface subventionnée, {subsidisedSurface} m² : la surface du chiffre de
+        l'entreprise, hypothèse sans source officielle.
+      </p>
 
       <h3>Les tests contre le calculateur fédéral</h3>
       <p>
@@ -310,7 +378,12 @@ const Proofs = () => {
       </p>
       <p>
         Les barèmes d'impôt 2027 et 2028 ne sont pas publiés. Les montants
-        reprennent l'année fiscale 2026.
+        reprennent l'année fiscale 2026. Les barèmes de subvention dès 2027 non
+        plus : les montants reprennent 2026.
+      </p>
+      <p>
+        Le budget prérempli : les prix de la médiane n'ont pas le même
+        périmètre, et ils ne sont pas indexés.
       </p>
       <p>
         Facturer un même chantier sur deux années : aucune source officielle ne
@@ -335,8 +408,8 @@ const Proofs = () => {
         <a href={federalLawArticle}>LIFD, art. 32</a>, lu le 30.10.2026.
       </p>
       <p>
-        L'isolation de la surface ajoutée, le surcoût d'un changement de pente
-        et l'effet du volume gagné sur la valeur locative ne sont pas comptés.
+        La surface ajoutée, le surcoût d'un changement de pente et l'effet du
+        volume gagné sur la valeur locative ne sont pas comptés.
       </p>
       <p>Les aides communales ne sont pas comptées.</p>
     </>
@@ -345,11 +418,13 @@ const Proofs = () => {
 
 export const MatronConstructionCalculator = () => (
   <SavingsCalculator
-    budget={250000}
-    deductibleAmount={deductibleAmount}
-    subsidisedSurface={0}
+    defaultBudget={defaultBudget}
+    deductibleShare={deductibleAtDefaultBudget / defaultBudget}
+    subsidisedSurface={subsidisedSurface}
     invoiceYears={[2027, 2028]}
-    deadline="2029-01-01"
+    bonusAmount={2500}
+    installmentCount={5}
+    deadline={deadline}
     cantons={[
       { code: "VD", label: "Vaud" },
       { code: "GE", label: "Genève" },
@@ -358,21 +433,32 @@ export const MatronConstructionCalculator = () => (
     defaultPeople="3"
     text={{
       incomeLabel: "Revenu annuel",
-      incomeUnit: "CHF",
+      budgetLabel: "Budget",
+      amountUnit: "CHF",
       peopleLabel: "Personnes dans le foyer",
       cantonGroupLabel: "Canton",
-      beforeDeadlineLabel: "Économie avant le {deadline}",
-      afterDeadlineLabel: "Économie après le {deadline}",
-      missingIncome: "Indiquez le revenu pour obtenir le résultat.",
+      beforeDeadlineLabel: "Économie avant le {deadline} :",
+      afterDeadlineLabel: "Économie après le {deadline} :",
+      amountPrefix: "jusqu'à",
+      subsidyCondition:
+        "Subvention comprise si vos combles sont déjà chauffés et que le toit n'est pas rehaussé.",
+      offer: [
+        "CECB Plus offert : {bonus}.",
+        "Avantage total : jusqu'à {totalAdvantage}.",
+        "3 ans d'entretien de la toiture offerts.",
+        "Paiement : {installmentCount} versements de {installment}.",
+      ],
+      missingAmounts:
+        "Indiquez le revenu et le budget pour obtenir le résultat.",
       invoiceSplits: {
         oneInvoice:
           "Ce montant vient d'une seule facture finale, datée au plus tard le 31.12.2028.",
         perYear: "Ce montant vient d'une facture par année, en {invoiceYears}.",
       },
       detail: [
-        { line: "Budget du chantier : {budget}." },
+        { line: "Subvention : {subsidy}." },
         {
-          line: "Part déductible : {deductibleCost}, le coût du même toit refait sans rehausse ni changement de pente. Elle couvre la charpente, la couverture et l'isolation du toit, et se lit sur le devis, travail par travail.",
+          line: "Part déductible, subvention déduite : {deductibleCost}, le coût du même toit refait sans rehausse ni changement de pente. Elle se lit sur le devis, travail par travail.",
           source: (
             <>
               <a href={federalCourtRuling}>9C_442/2025, consid. 3.4 et 3.6</a>{" "}
@@ -384,7 +470,7 @@ export const MatronConstructionCalculator = () => (
             </>
           ),
         },
-        { line: "Part non déductible, le volume gagné : {plusValue}." },
+        { line: "Part non déductible : {plusValue}." },
         { line: "Reste à payer, économie déduite : {remaining}." },
         { line: "{invoiceSplit}" },
         {

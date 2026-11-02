@@ -40,22 +40,27 @@ export const fillText = (
 
 export const textValuesOf = ({
   savings,
-  budget,
   invoiceYears,
   invoiceSplits,
+  bonusAmount,
+  installmentCount,
   deadline,
 }: {
   savings: Savings;
-  budget: number;
   invoiceYears: readonly number[];
   invoiceSplits: Readonly<Record<InvoiceSplit, string>>;
+  bonusAmount: number;
+  installmentCount: number;
   deadline: string;
 }): Record<string, string> => ({
-  budget: formatChf(budget),
   deadline: formatDeadline(deadline),
   invoiceSplit: fillText(invoiceSplits[savings.invoiceSplit], {
     invoiceYears: formatYears(invoiceYears),
   }),
+  bonus: formatChf(bonusAmount),
+  totalAdvantage: formatChf(savings.totalAdvantage),
+  installmentCount: String(installmentCount),
+  installment: formatChf(savings.installment),
   deductibleCost: formatChf(savings.deductibleCost),
   plusValue: formatChf(savings.plusValue),
   remaining: formatChf(savings.remaining),

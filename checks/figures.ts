@@ -22,12 +22,21 @@ import vaudStore from "./vaud_cases.json" with { type: "json" };
 
 const tolerance = 300;
 const deductibleShareOfStoredCases = 0.3;
-const defaultBudget = 250000;
-const defaultDeductibleAmount = 100000;
+const defaultBudget = 344000;
+const defaultDeductibleShare = 100000 / 344000;
+const defaultSubsidisedSurface = 150;
 const defaultInvoiceYears = [2027, 2028];
+const defaultBonusAmount = 2500;
+const defaultInstallmentCount = 5;
 const defaultIncome = 118700;
 const defaultPeople: People = "3";
-const expectedDefaults: Record<Canton, number> = { VD: 15400, GE: 13700 };
+const expectedDefaults: Record<
+  Canton,
+  { x: number; y: number; z: number; w: number }
+> = {
+  VD: { x: 20400, y: 6000, z: 22900, w: 68800 },
+  GE: { x: 32000, y: 21000, z: 34500, w: 68800 },
+};
 
 type StoredCase = {
   household: string;
@@ -73,9 +82,6 @@ const casesOf = (
 const peopleOf = (household: Household): People | undefined =>
   peopleChoices.find((people) => householdOfPeople[people] === household);
 
-const deductibleAmountOf = (budget: number) =>
-  budget * deductibleShareOfStoredCases;
-
 const exactSavingOf = ({ canton, household, income, budget }: FiguresCase) =>
   taxSavingOn({
     canton,
@@ -83,7 +89,7 @@ const exactSavingOf = ({ canton, household, income, budget }: FiguresCase) =>
     income,
     deductibleCost: roofTransformationWithVolume({
       cost: budget,
-      deductibleAmount: deductibleAmountOf(budget),
+      deductibleShare: deductibleShareOfStoredCases,
     }).deductibleCost,
   });
 
@@ -94,9 +100,11 @@ const holdsThroughSavings = (figuresCase: FiguresCase, people: People) => {
   const { canton, income, budget } = figuresCase;
   const savings = savingsOf({
     budget,
-    deductibleAmount: deductibleAmountOf(budget),
+    deductibleShare: deductibleShareOfStoredCases,
     subsidisedSurface: 0,
     invoiceYears: [],
+    bonusAmount: 0,
+    installmentCount: 1,
     canton,
     income,
     people,
@@ -160,38 +168,54 @@ for (const canton of ["VD", "GE"] as const) {
     isDeepStrictEqual(deduction, taxReadings.maintenanceAllowances[canton]),
     `${canton}: flat-rate deduction differs from the readings`,
   );
-  const { beforeDeadline, afterDeadline, invoiceSplit } = savingsOf({
+  const savings = savingsOf({
     budget: defaultBudget,
-    deductibleAmount: defaultDeductibleAmount,
-    subsidisedSurface: 0,
+    deductibleShare: defaultDeductibleShare,
+    subsidisedSurface: defaultSubsidisedSurface,
     invoiceYears: defaultInvoiceYears,
+    bonusAmount: defaultBonusAmount,
+    installmentCount: defaultInstallmentCount,
     canton,
     income: defaultIncome,
     people: defaultPeople,
   });
-  const taxSavingOfDefaults = (deductibleCost: number) =>
+  const { subsidy, deductibleCost } = roofInsulation({
+    canton,
+    cost: roofTransformationWithVolume({
+      cost: defaultBudget,
+      deductibleShare: defaultDeductibleShare,
+    }).deductibleCost,
+    surface: defaultSubsidisedSurface,
+  });
+  const taxSavingOfDefaults = (cost: number) =>
     taxSavingOn({
       canton,
       household: householdOfPeople[defaultPeople],
       income: defaultIncome,
-      deductibleCost,
+      deductibleCost: cost,
     });
-  const oneInvoice = taxSavingOfDefaults(defaultDeductibleAmount);
+  const oneInvoice = taxSavingOfDefaults(deductibleCost);
   const perYear =
     defaultInvoiceYears.length *
-    taxSavingOfDefaults(defaultDeductibleAmount / defaultInvoiceYears.length);
+    taxSavingOfDefaults(deductibleCost / defaultInvoiceYears.length);
+  const shown = {
+    x: savings.beforeDeadline,
+    y: savings.afterDeadline,
+    z: savings.totalAdvantage,
+    w: savings.installment,
+  };
   say(
-    `Default inputs, ${canton}: before ${beforeDeadline}, after ${afterDeadline}, split ${invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
+    `Default inputs, ${canton}: x ${shown.x}, y ${shown.y}, z ${shown.z}, w ${shown.w}, subsidy ${subsidy}, deductible ${deductibleCost}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
   );
   check(
-    beforeDeadline === roundDown(Math.max(oneInvoice, perYear)),
-    `${canton}: default before ${beforeDeadline} is not the best split`,
+    savings.beforeDeadline ===
+      roundDown(subsidy + Math.max(oneInvoice, perYear)),
+    `${canton}: default before ${savings.beforeDeadline} is not the subsidy plus the best split`,
   );
   check(
-    beforeDeadline === expectedDefaults[canton],
-    `${canton}: default before ${beforeDeadline}, expected ${expectedDefaults[canton]}`,
+    isDeepStrictEqual(shown, expectedDefaults[canton]),
+    `${canton}: defaults ${JSON.stringify(shown)}, expected ${JSON.stringify(expectedDefaults[canton])}`,
   );
-  check(afterDeadline === 0, `${canton}: default after ${afterDeadline}`);
 }
 
 const rulesExamples: readonly (readonly [Canton, number, number])[] = [
