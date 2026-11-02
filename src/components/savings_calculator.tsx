@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { TaxTables, type TaxTablesText } from "@/components/tax_tables";
-import { fillText, formatChf, textValuesOf } from "@/lib/savings/format";
+import { fillText, textValuesOf } from "@/lib/savings/format";
 import {
   type InvoiceSplit,
   type People,
@@ -18,15 +18,15 @@ type CantonChoice = { code: Canton; label: string };
 
 type DetailLine = { line: string; source?: ReactNode };
 
+type ResultGroup = { heading: string; lines: readonly string[] };
+
 export type SavingsCalculatorText = {
   incomeLabel: string;
   budgetLabel: string;
   amountUnit: string;
   peopleLabel: string;
   cantonGroupLabel: string;
-  beforeDeadlineLabel: string;
-  afterDeadlineLabel: string;
-  amountPrefix: string;
+  results: readonly ResultGroup[];
   subsidyCondition: string;
   offer: readonly string[];
   missingAmounts: string;
@@ -171,28 +171,19 @@ export const SavingsCalculator = ({
         {savings ? (
           <>
             <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8">
-              <div>
-                <dt className="text-sm">
-                  {fillText(text.beforeDeadlineLabel, values)}
-                </dt>
-                <dd className="mt-2 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums">
-                  <span className="mb-1 block text-base leading-normal font-normal tracking-normal">
-                    {text.amountPrefix}
-                  </span>{" "}
-                  {formatChf(savings.beforeDeadline)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-(--calculator-muted)">
-                  {fillText(text.afterDeadlineLabel, values)}
-                </dt>
-                <dd className="mt-2 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap text-(--calculator-muted) tabular-nums">
-                  <span className="mb-1 block text-base leading-normal font-normal tracking-normal">
-                    {text.amountPrefix}
-                  </span>{" "}
-                  {formatChf(savings.afterDeadline)}
-                </dd>
-              </div>
+              {text.results.map(({ heading, lines }) => (
+                <div key={heading} className="last:text-(--calculator-muted)">
+                  <dt className="text-sm">{fillText(heading, values)}</dt>
+                  {lines.map((line) => (
+                    <dd
+                      key={line}
+                      className="mt-2 text-lg font-medium tabular-nums"
+                    >
+                      {fillText(line, values)}
+                    </dd>
+                  ))}
+                </div>
+              ))}
             </dl>
             <p className="text-sm text-(--calculator-muted)">
               {text.subsidyCondition}

@@ -57,6 +57,8 @@ export const textValuesOf = ({
   invoiceSplit: fillText(invoiceSplits[savings.invoiceSplit], {
     invoiceYears: formatYears(invoiceYears),
   }),
+  beforeDeadline: formatChf(savings.beforeDeadline),
+  afterDeadline: formatChf(savings.afterDeadline),
   bonus: formatChf(bonusAmount),
   totalAdvantage: formatChf(savings.totalAdvantage),
   installmentCount: String(installmentCount),

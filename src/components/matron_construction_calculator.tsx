@@ -437,9 +437,22 @@ export const MatronConstructionCalculator = () => (
       amountUnit: "CHF",
       peopleLabel: "Personnes dans le foyer",
       cantonGroupLabel: "Canton",
-      beforeDeadlineLabel: "Économie avant le {deadline} :",
-      afterDeadlineLabel: "Économie après le {deadline} :",
-      amountPrefix: "jusqu'à",
+      results: [
+        {
+          heading: "Avant le {deadline}",
+          lines: [
+            "Défiscalisable : jusqu'à {deductibleCost}",
+            "Économies réelles : jusqu'à {beforeDeadline}",
+          ],
+        },
+        {
+          heading: "Après le {deadline}",
+          lines: [
+            "Défiscalisable : CHF 0",
+            "Économies réelles : jusqu'à {afterDeadline}",
+          ],
+        },
+      ],
       subsidyCondition:
         "Subvention comprise si vos combles sont déjà chauffés et que le toit n'est pas rehaussé.",
       offer: [

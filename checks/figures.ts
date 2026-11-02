@@ -32,10 +32,10 @@ const defaultIncome = 118700;
 const defaultPeople: People = "3";
 const expectedDefaults: Record<
   Canton,
-  { x: number; y: number; z: number; w: number }
+  { a: number; x: number; y: number; z: number; w: number }
 > = {
-  VD: { x: 20400, y: 6000, z: 22900, w: 68800 },
-  GE: { x: 32000, y: 21000, z: 34500, w: 68800 },
+  VD: { a: 94000, x: 20400, y: 6000, z: 22900, w: 68800 },
+  GE: { a: 79000, x: 32000, y: 21000, z: 34500, w: 68800 },
 };
 
 type StoredCase = {
@@ -199,13 +199,14 @@ for (const canton of ["VD", "GE"] as const) {
     defaultInvoiceYears.length *
     taxSavingOfDefaults(deductibleCost / defaultInvoiceYears.length);
   const shown = {
+    a: savings.deductibleCost,
     x: savings.beforeDeadline,
     y: savings.afterDeadline,
     z: savings.totalAdvantage,
     w: savings.installment,
   };
   say(
-    `Default inputs, ${canton}: x ${shown.x}, y ${shown.y}, z ${shown.z}, w ${shown.w}, subsidy ${subsidy}, deductible ${deductibleCost}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
+    `Default inputs, ${canton}: a ${shown.a}, x ${shown.x}, y ${shown.y}, z ${shown.z}, w ${shown.w}, subsidy ${subsidy}, deductible ${deductibleCost}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
   );
   check(
     savings.beforeDeadline ===
