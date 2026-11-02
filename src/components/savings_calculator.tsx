@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useId, useState } from "react";
 import { TaxTables, type TaxTablesText } from "@/components/tax_tables";
 import { fillText, formatChf, textValuesOf } from "@/lib/savings/format";
 import {
+  type InvoiceSplit,
   incomeOf,
   type People,
   peopleChoices,
@@ -15,6 +16,8 @@ import styles from "./savings_calculator.module.css";
 
 type CantonChoice = { code: Canton; label: string };
 
+type DetailLine = { line: string; source?: ReactNode };
+
 export type SavingsCalculatorText = {
   incomeLabel: string;
   incomeUnit: string;
@@ -23,7 +26,8 @@ export type SavingsCalculatorText = {
   beforeDeadlineLabel: string;
   afterDeadlineLabel: string;
   missingIncome: string;
-  detail: readonly string[];
+  invoiceSplits: Readonly<Record<InvoiceSplit, string>>;
+  detail: readonly DetailLine[];
   estimate: string;
   proofsTitle: string;
   taxTables: TaxTablesText;
@@ -31,8 +35,9 @@ export type SavingsCalculatorText = {
 
 export type SavingsCalculatorProps = {
   budget: number;
-  deductibleShare: number;
+  deductibleAmount: number;
   subsidisedSurface: number;
+  invoiceYears: readonly number[];
   deadline: string;
   cantons: readonly [CantonChoice, ...CantonChoice[]];
   defaultIncome: number;
@@ -62,8 +67,9 @@ const ChoiceButton = ({
 
 export const SavingsCalculator = ({
   budget,
-  deductibleShare,
+  deductibleAmount,
   subsidisedSurface,
+  invoiceYears,
   deadline,
   cantons,
   defaultIncome,
@@ -90,14 +96,21 @@ export const SavingsCalculator = ({
       ? null
       : savingsOf({
           budget,
-          deductibleShare,
+          deductibleAmount,
           subsidisedSurface,
+          invoiceYears,
           canton: canton.code,
           income,
           people,
         });
   const values = savings
-    ? textValuesOf({ savings, budget, deductibleShare, deadline })
+    ? textValuesOf({
+        savings,
+        budget,
+        invoiceYears,
+        invoiceSplits: text.invoiceSplits,
+        deadline,
+      })
     : {};
 
   return (
@@ -181,10 +194,12 @@ export const SavingsCalculator = ({
         </fieldset>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 [&_a]:underline [&_a]:underline-offset-2">
         {savings
-          ? text.detail.map((line) => (
-              <p key={line}>{fillText(line, values)}</p>
+          ? text.detail.map(({ line, source }) => (
+              <p key={line}>
+                {fillText(line, values)} {source}
+              </p>
             ))
           : null}
         <p className="mt-2 text-sm text-(--calculator-muted)">

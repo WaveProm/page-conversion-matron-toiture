@@ -2,8 +2,12 @@ import { SavingsCalculator } from "@/components/savings_calculator";
 import { formatChf, formatIsoDate } from "@/lib/savings/format";
 import { flatRateDeduction, taxReadings } from "@/lib/savings/tax_saving";
 
+const deductibleAmount = 100000;
+
 const federalCourtRuling =
   "https://search.bger.ch/ext/eurospider/live/de/php/aza/http/index.php?highlight_docid=aza%3A%2F%2F11-03-2026-9C_442-2025&lang=de&zoom=&type=show_document";
+const federalCourtPracticeChange =
+  "https://search.bger.ch/ext/eurospider/live/fr/php/clir/http/index.php?highlight_docid=atf%3A%2F%2F149-II-27%3Afr&lang=fr&type=show_document";
 const federalTaxDocumentation =
   "https://www.estv2.admin.ch/stp/ds/f-besteuerung-eigenmietwerte-fr.pdf";
 const federalCouncilDecision =
@@ -71,20 +75,25 @@ const Proofs = () => {
         30.10.2026.
       </p>
       <p>
-        Référence de cette part : le coût du même toit refait sans rehausse ni
-        changement de pente, retenu par le tribunal cantonal et que le Tribunal
-        fédéral ne remet pas en cause.{" "}
+        Part déductible, {formatChf(deductibleAmount)} : le coût du même toit
+        refait sans rehausse ni changement de pente, retenu par le tribunal
+        cantonal et que le Tribunal fédéral ne remet pas en cause.{" "}
         <a href={federalCourtRuling}>9C_442/2025, consid. 3.4 et 3.6</a>, lu le
-        30.10.2026.
+        30.10.2026. Ce montant est une donnée d'exemple, et non un chiffre
+        officiel.
       </p>
       <p>
-        Part déductible, 30 % du budget : hypothèse prudente, aucune source
-        officielle ne donne de pourcentage. Les frais se répartissent sur le
-        devis entre une partie déductible et une partie non déductible.{" "}
+        Aucune source officielle ne donne de pourcentage : la part se lit sur le
+        devis, travail par travail.{" "}
         <a href={federalTaxDocumentation}>
           AFC, documentation fiscale, février 2026, p. 31
         </a>
         , lu le 30.10.2026.
+      </p>
+      <p>
+        Le principe vient du changement de pratique de 2023.{" "}
+        <a href={federalCourtPracticeChange}>ATF 149 II 27</a>, lu le
+        30.10.2026.
       </p>
       <p>
         Part non déductible : une extension et l'aménagement des combles sont
@@ -131,6 +140,15 @@ const Proofs = () => {
         31.12.2028. <a href={vaudInstructions}>Vaud, instructions 2025, p. 7</a>{" "}
         et <a href={genevaInformation}>Genève, information 1/2021, p. 5</a>, lu
         le 30.10.2026.
+      </p>
+      <p>
+        Une facture par année : la date de la facture fixe en principe l'année
+        de déduction, et chaque année perd son propre forfait d'entretien. La
+        page retient le montant le plus haut entre une seule facture et une
+        facture par année.{" "}
+        <a href={vaudInstructions}>Vaud, instructions 2025, p. 7</a> et{" "}
+        <a href={genevaInformation}>Genève, information 1/2021, p. 5</a>, lu le
+        30.10.2026.
       </p>
       <p>
         Subvention : non comptée, une surélévation n'y ouvrant aucun droit ; un
@@ -239,24 +257,27 @@ const Proofs = () => {
         <a href={federalTaxDocumentation}>AFC, février 2026, p. 28 du PDF</a>,
         lu le 30.10.2026.
       </p>
-      <p>Budget retenu, CHF 130'000 : hypothèse sans source officielle.</p>
 
       <h3>Les tests contre le calculateur fédéral</h3>
       <p>
         Vaud : 900 cas, lus le 30.10.2026 : revenus de CHF 25'000 à CHF
-        1'200'000, budgets de CHF 61'000 à CHF 790'000. Écart maximal : CHF 179.
+        1'200'000, parts déductibles de CHF 18'300 à CHF 237'000. Écart maximal
+        : CHF 179.
       </p>
       <p>
         Genève : 800 cas, lus le 02.11.2026 : revenus de CHF 25'000 à CHF
-        1'200'000, budgets de CHF 60'000 à CHF 799'000. Écart maximal : CHF 70.
+        1'200'000, parts déductibles de CHF 18'000 à CHF 239'700. Écart maximal
+        : CHF 70.
       </p>
       <p>
-        Chaque cas : part déductible de 30 % du budget, facture finale au plus
-        tard le 31.12.2028. Le résultat fédéral est la différence d'impôt, au
+        Chaque cas : une part déductible, une seule facture finale au plus tard
+        le 31.12.2028. Le résultat fédéral est la différence d'impôt, au
         calculateur, entre le revenu imposable lu pour ce revenu brut exact et
         ce même revenu moins ce que la part déductible ajoute au forfait. Il est
         comparé au montant calculé par la fonction de cette page, sur des
-        valeurs exactes, avant arrondi. Tolérance : CHF 300 par cas.
+        valeurs exactes, avant arrondi. Tolérance : CHF 300 par cas. Une facture
+        par année reprend ce calcul sur la part de chaque année, multiplié par
+        le nombre d'années.
       </p>
 
       <h3>Ce qui n'est pas prouvé et peut changer un montant</h3>
@@ -292,8 +313,9 @@ const Proofs = () => {
         reprennent l'année fiscale 2026.
       </p>
       <p>
-        Facturer un même chantier sur deux années n'est pas compté : aucune
-        source officielle ne le confirme.
+        Facturer un même chantier sur deux années : aucune source officielle ne
+        le confirme, seule la règle de la date de facture est publiée, et Vaud
+        écrit « en principe ».
       </p>
       <p>
         La déduction énergie cantonale après 2028 : Vaud n'a publié aucune
@@ -323,9 +345,10 @@ const Proofs = () => {
 
 export const MatronConstructionCalculator = () => (
   <SavingsCalculator
-    budget={130000}
-    deductibleShare={0.3}
+    budget={250000}
+    deductibleAmount={deductibleAmount}
     subsidisedSurface={0}
+    invoiceYears={[2027, 2028]}
     deadline="2029-01-01"
     cantons={[
       { code: "VD", label: "Vaud" },
@@ -341,13 +364,32 @@ export const MatronConstructionCalculator = () => (
       beforeDeadlineLabel: "Économie avant le {deadline}",
       afterDeadlineLabel: "Économie après le {deadline}",
       missingIncome: "Indiquez le revenu pour obtenir le résultat.",
+      invoiceSplits: {
+        oneInvoice:
+          "Ce montant vient d'une seule facture finale, datée au plus tard le 31.12.2028.",
+        perYear: "Ce montant vient d'une facture par année, en {invoiceYears}.",
+      },
       detail: [
-        "Budget du chantier : {budget}.",
-        "Part déductible, {deductibleShare} du budget : {deductibleCost}. Elle couvre la charpente, la couverture et l'isolation du toit.",
-        "Part non déductible, le volume gagné : {plusValue}.",
-        "Reste à payer, économie déduite : {remaining}.",
-        "La part de {deductibleShare} est une hypothèse prudente : la part réelle s'établit sur le devis.",
-        "Le même chantier, facturé dès le {deadline} : aucune économie d'impôt. Montant perdu : {lost}.",
+        { line: "Budget du chantier : {budget}." },
+        {
+          line: "Part déductible : {deductibleCost}, le coût du même toit refait sans rehausse ni changement de pente. Elle couvre la charpente, la couverture et l'isolation du toit, et se lit sur le devis, travail par travail.",
+          source: (
+            <>
+              <a href={federalCourtRuling}>9C_442/2025, consid. 3.4 et 3.6</a>{" "}
+              et{" "}
+              <a href={federalTaxDocumentation}>
+                AFC, documentation fiscale, février 2026, p. 31
+              </a>
+              , lu le 30.10.2026.
+            </>
+          ),
+        },
+        { line: "Part non déductible, le volume gagné : {plusValue}." },
+        { line: "Reste à payer, économie déduite : {remaining}." },
+        { line: "{invoiceSplit}" },
+        {
+          line: "Le même chantier, facturé dès le {deadline} : aucune économie d'impôt. Montant perdu : {lost}.",
+        },
       ],
       estimate:
         "Estimation arrondie à la centaine inférieure : le montant dépend de votre déclaration d'impôt.",

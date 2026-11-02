@@ -19,7 +19,8 @@ Colors, radius and font are overridden from any ancestor through `--savings-ink`
 ## Texts
 
 Every text is a prop.
-A text can hold `{budget}`, `{deductibleShare}`, `{deadline}`, `{deductibleCost}`, `{plusValue}`, `{remaining}`, `{subsidy}` and `{lost}`.
+A text can hold `{budget}`, `{deadline}`, `{invoiceSplit}`, `{deductibleCost}`, `{plusValue}`, `{remaining}`, `{subsidy}` and `{lost}`.
+The texts of `invoiceSplits` say which split gave the amount, and the one per year can hold `{invoiceYears}`.
 
 ## Readings
 

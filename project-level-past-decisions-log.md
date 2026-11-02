@@ -14,3 +14,6 @@ Problem and decision are one line each. An error code, a trace id or a ticket nu
 | 2026-11-02 | The subsidy of a mixed work has no base in the rules: the whole budget or its deductible part | `roofInsulation` receives the deductible part, the lower cap | rules.md section 6 |
 | 2026-11-02 | Stored Vaud cases hold `seul1`, which the page does not offer | The readings and the check keep it, the type `People` cannot reach it | |
 | 2026-11-02 | React writes an apostrophe in text as `&#x27;`, so the HTML of `/` holds `CHF 6&#x27;000` | Escaping kept: the browser shows CHF 6'000, and a check on the raw HTML decodes the entity first | |
+| 2026-11-02 | A deductible part set as 30 % of the budget gave too low an amount | The prop `deductibleShare` becomes `deductibleAmount`: CHF 100'000 on a budget of CHF 250'000, the same roof without raising it | rules.md section 9, 9C_442/2025 consid. 3.4 and 3.6 |
+| 2026-11-02 | One invoice loses the flat-rate deduction once, and the tax of a single year caps the saving | The prop `invoiceYears` adds the best of one invoice and one invoice per year, n x taxSaving(deductibleCost / n) | rules.md section 6 |
+| 2026-11-02 | The stored cases were read with a deductible part of 30 % of their budget | That share stays in `checks/figures.ts` alone, as what defines those cases | |

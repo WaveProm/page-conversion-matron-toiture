@@ -1,4 +1,4 @@
-import type { Savings } from "./savings.ts";
+import type { InvoiceSplit, Savings } from "./savings.ts";
 
 export const formatGrouped = (amount: number): string =>
   String(Math.abs(Math.round(amount))).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
@@ -6,8 +6,13 @@ export const formatGrouped = (amount: number): string =>
 export const formatChf = (amount: number): string =>
   `CHF ${formatGrouped(amount)}`;
 
-export const formatShare = (share: number): string =>
-  `${Math.round(share * 100)} %`;
+const yearList = new Intl.ListFormat("fr-CH", {
+  style: "long",
+  type: "conjunction",
+});
+
+export const formatYears = (years: readonly number[]): string =>
+  yearList.format(years.map(String));
 
 const monthAndYear = new Intl.DateTimeFormat("fr-CH", {
   month: "long",
@@ -36,17 +41,21 @@ export const fillText = (
 export const textValuesOf = ({
   savings,
   budget,
-  deductibleShare,
+  invoiceYears,
+  invoiceSplits,
   deadline,
 }: {
   savings: Savings;
   budget: number;
-  deductibleShare: number;
+  invoiceYears: readonly number[];
+  invoiceSplits: Readonly<Record<InvoiceSplit, string>>;
   deadline: string;
 }): Record<string, string> => ({
   budget: formatChf(budget),
-  deductibleShare: formatShare(deductibleShare),
   deadline: formatDeadline(deadline),
+  invoiceSplit: fillText(invoiceSplits[savings.invoiceSplit], {
+    invoiceYears: formatYears(invoiceYears),
+  }),
   deductibleCost: formatChf(savings.deductibleCost),
   plusValue: formatChf(savings.plusValue),
   remaining: formatChf(savings.remaining),

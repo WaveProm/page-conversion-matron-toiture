@@ -25,9 +25,12 @@ export const incomeOf = (typed: string): number | null => {
   return Number.isFinite(income) && income > 0 ? income : null;
 };
 
+export type InvoiceSplit = "oneInvoice" | "perYear";
+
 export type Savings = {
   beforeDeadline: number;
   afterDeadline: number;
+  invoiceSplit: InvoiceSplit;
   lost: number;
   subsidy: number;
   deductibleCost: number;
@@ -35,41 +38,75 @@ export type Savings = {
   remaining: number;
 };
 
+const bestInvoiceSplit = ({
+  canton,
+  household,
+  income,
+  deductibleCost,
+  invoiceYears,
+}: {
+  canton: Canton;
+  household: Household;
+  income: number;
+  deductibleCost: number;
+  invoiceYears: readonly number[];
+}): { invoiceSplit: InvoiceSplit; taxSaving: number } => {
+  const oneInvoice = taxSavingOn({ canton, household, income, deductibleCost });
+  if (invoiceYears.length < 2) {
+    return { invoiceSplit: "oneInvoice", taxSaving: oneInvoice };
+  }
+  const perYear =
+    invoiceYears.length *
+    taxSavingOn({
+      canton,
+      household,
+      income,
+      deductibleCost: deductibleCost / invoiceYears.length,
+    });
+  return perYear > oneInvoice
+    ? { invoiceSplit: "perYear", taxSaving: perYear }
+    : { invoiceSplit: "oneInvoice", taxSaving: oneInvoice };
+};
+
 export const savingsOf = ({
   budget,
-  deductibleShare,
+  deductibleAmount,
   subsidisedSurface,
+  invoiceYears,
   canton,
   income,
   people,
 }: {
   budget: number;
-  deductibleShare: number;
+  deductibleAmount: number;
   subsidisedSurface: number;
+  invoiceYears: readonly number[];
   canton: Canton;
   income: number;
   people: People;
 }): Savings => {
   const transformation = roofTransformationWithVolume({
     cost: budget,
-    deductibleShare,
+    deductibleAmount,
   });
   const insulation = roofInsulation({
     canton,
     cost: transformation.deductibleCost,
     surface: subsidisedSurface,
   });
-  const taxSaving = taxSavingOn({
+  const { invoiceSplit, taxSaving } = bestInvoiceSplit({
     canton,
     household: householdOfPeople[people],
     income,
     deductibleCost: insulation.deductibleCost,
+    invoiceYears,
   });
   const beforeDeadline = roundDown(insulation.subsidy + taxSaving);
   const afterDeadline = roundDown(insulation.subsidy);
   return {
     beforeDeadline,
     afterDeadline,
+    invoiceSplit,
     lost: beforeDeadline - afterDeadline,
     subsidy: afterDeadline,
     deductibleCost: roundDown(insulation.deductibleCost),
