@@ -437,19 +437,22 @@ export const MatronConstructionCalculator = () => (
       amountUnit: "CHF",
       peopleLabel: "Personnes dans le foyer",
       cantonGroupLabel: "Canton",
-      results: [
+      resultGroups: [
         {
           heading: "Avant le {deadline}",
-          lines: [
-            "Défiscalisable : jusqu'à {deductibleCost}",
-            "Économies réelles : jusqu'à {beforeDeadline}",
+          results: [
+            { label: "Défiscalisable : jusqu'à", amount: "{deductibleCost}" },
+            {
+              label: "Économies réelles : jusqu'à",
+              amount: "{beforeDeadline}",
+            },
           ],
         },
         {
           heading: "Après le {deadline}",
-          lines: [
-            "Défiscalisable : CHF 0",
-            "Économies réelles : jusqu'à {afterDeadline}",
+          results: [
+            { label: "Défiscalisable :", amount: "CHF 0" },
+            { label: "Économies réelles : jusqu'à", amount: "{afterDeadline}" },
           ],
         },
       ],

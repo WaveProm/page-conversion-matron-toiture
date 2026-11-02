@@ -18,7 +18,9 @@ type CantonChoice = { code: Canton; label: string };
 
 type DetailLine = { line: string; source?: ReactNode };
 
-type ResultGroup = { heading: string; lines: readonly string[] };
+type Result = { label: string; amount: string };
+
+type ResultGroup = { heading: string; results: readonly Result[] };
 
 export type SavingsCalculatorText = {
   incomeLabel: string;
@@ -26,7 +28,7 @@ export type SavingsCalculatorText = {
   amountUnit: string;
   peopleLabel: string;
   cantonGroupLabel: string;
-  results: readonly ResultGroup[];
+  resultGroups: readonly ResultGroup[];
   subsidyCondition: string;
   offer: readonly string[];
   missingAmounts: string;
@@ -171,15 +173,18 @@ export const SavingsCalculator = ({
         {savings ? (
           <>
             <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8">
-              {text.results.map(({ heading, lines }) => (
+              {text.resultGroups.map(({ heading, results }) => (
                 <div key={heading} className="last:text-(--calculator-muted)">
-                  <dt className="text-sm">{fillText(heading, values)}</dt>
-                  {lines.map((line) => (
+                  <dt className="font-medium">{fillText(heading, values)}</dt>
+                  {results.map(({ label, amount }) => (
                     <dd
-                      key={line}
-                      className="mt-2 text-lg font-medium tabular-nums"
+                      key={label}
+                      className="mt-4 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums"
                     >
-                      {fillText(line, values)}
+                      <span className="mb-1 block text-sm leading-normal font-normal tracking-normal">
+                        {label}
+                      </span>{" "}
+                      {fillText(amount, values)}
                     </dd>
                   ))}
                 </div>
