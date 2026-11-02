@@ -1,3 +1,4 @@
+import { displayedPercentOf } from "../src/components/savings_share.ts";
 import {
   householdOfPeople,
   type People,
@@ -123,11 +124,12 @@ for (const canton of cantons) {
       line.income === defaults.income,
   );
   const read = guard ? Math.max(guard.federal.one, guard.federal.two) : 0;
-  const percent = Math.floor(
-    (savings.beforeDeadline / savings.invoiceYearsTax) * 100,
+  const percent = displayedPercentOf(
+    savings.beforeDeadline,
+    savings.invoiceYearsTax,
   );
   say(
-    `Default inputs, ${canton}: before ${savings.beforeDeadline}, after ${savings.afterDeadline}, deductible ${savings.deductibleCost}, taxes of the invoice years ${savings.invoiceYearsTax}, ${percent} %, federal best of one or two invoices ${read}.`,
+    `Default inputs, ${canton}: before ${savings.beforeDeadline}, after ${savings.afterDeadline}, deductible ${savings.deductibleCost}, taxes of the invoice years ${savings.invoiceYearsTax}, -${percent}%, federal best of one or two invoices ${read}.`,
   );
   check(
     guard !== undefined && Math.abs(savings.beforeDeadline - read) <= tolerance,
