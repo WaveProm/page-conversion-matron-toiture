@@ -1,7 +1,8 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useState } from "react";
-import { fillText, textValuesOf } from "@/lib/savings/format";
+import { amountPartsOf } from "@/components/amount_parts";
+import { formatChf } from "@/lib/savings/format";
 import {
   type People,
   peopleChoices,
@@ -12,28 +13,6 @@ import { askVisitorCanton } from "@/lib/savings/visitor_canton";
 import type { Canton } from "@/lib/savings/works";
 import styles from "./savings_calculator.module.css";
 
-type CantonChoice = { code: Canton; label: string };
-
-type ResultAmount = { prefix?: string; amount: string };
-
-type ResultRow = {
-  label: string;
-  deductible: ResultAmount;
-  cash: ResultAmount;
-};
-
-export type SavingsCalculatorText = {
-  incomeLabel: string;
-  budgetLabel: string;
-  amountUnit: string;
-  peopleLabel: string;
-  cantonGroupLabel: string;
-  resultHeading: string;
-  resultColumns: { deductible: string; cash: string };
-  resultRows: readonly ResultRow[];
-  missingAmounts: string;
-};
-
 export type SavingsCalculatorProps = {
   defaultBudget: number;
   deductibleShare: number;
@@ -41,11 +20,8 @@ export type SavingsCalculatorProps = {
   invoiceYears: readonly number[];
   bonusAmount: number;
   installmentCount: number;
-  deadline: string;
-  cantons: readonly [CantonChoice, ...CantonChoice[]];
   defaultIncome: number;
   defaultPeople: People;
-  text: SavingsCalculatorText;
 };
 
 const ChoiceButton = ({
@@ -61,34 +37,35 @@ const ChoiceButton = ({
     type="button"
     aria-pressed={isSelected}
     onClick={onSelect}
-    className="min-h-12 cursor-pointer rounded-(--calculator-radius) border border-(--calculator-line) px-2 tabular-nums hover:bg-(--calculator-wash) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) aria-pressed:border-(--calculator-selected) aria-pressed:bg-(--calculator-selected) aria-pressed:text-(--calculator-on-selected)"
+    className="min-h-12 min-w-0 cursor-pointer rounded-2xl border border-(--calculator-line) bg-(--calculator-wash) px-2 text-sm tabular-nums transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) aria-pressed:border-(--calculator-selected) aria-pressed:bg-(--calculator-selected) aria-pressed:text-(--calculator-on-selected)"
   >
     {children}
   </button>
 );
 
 const AmountField = ({
-  label,
-  unit,
   step,
   value,
   onChange,
+  children,
 }: {
-  label: string;
-  unit: string;
   step: number;
   value: string;
   onChange: (value: string) => void;
+  children: ReactNode;
 }) => {
   const fieldId = useId();
   return (
-    <div>
-      <label htmlFor={fieldId} className="block text-sm">
-        {label}
+    <div className="min-w-0">
+      <label
+        htmlFor={fieldId}
+        className="block text-xs text-(--calculator-muted)"
+      >
+        {children}
       </label>
-      <div className="mt-2 flex min-h-12 items-center gap-2 rounded-(--calculator-radius) border border-(--calculator-line) px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--calculator-ink)">
+      <div className="mt-2 flex min-h-13 items-center gap-2 rounded-2xl border border-(--calculator-line) bg-(--calculator-wash) px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--calculator-ink)">
         <span aria-hidden="true" className="text-(--calculator-muted)">
-          {unit}
+          CHF
         </span>
         <input
           id={fieldId}
@@ -98,29 +75,25 @@ const AmountField = ({
           inputMode="numeric"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full min-w-0 bg-transparent tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="w-full min-w-0 bg-transparent text-lg font-light tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
       </div>
     </div>
   );
 };
 
-const ResultCell = ({
-  column,
-  result,
-  values,
-}: {
-  column: string;
-  result: ResultAmount;
-  values: Readonly<Record<string, string>>;
-}) => (
-  <td className="mt-4 block text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums @xl:table-cell @xl:py-4 @xl:pr-4 @xl:align-bottom @xl:text-[length:clamp(2.25rem,6.5cqw,3rem)]">
-    <span className="mb-1 block text-sm leading-normal font-normal tracking-normal">
-      <span className="@xl:hidden">{column}</span> {result.prefix}
-    </span>{" "}
-    {fillText(result.amount, values)}
-  </td>
-);
+const Amount = ({ amount }: { amount: number }) => {
+  const { head, tail } = amountPartsOf(formatChf(amount));
+  return (
+    <>
+      {head}
+      <span className="opacity-45">{tail}</span>
+    </>
+  );
+};
+
+const amountClassName =
+  "mt-1 text-[length:clamp(2rem,11cqw,4.25rem)] leading-none font-extralight tracking-tight tabular-nums [overflow-wrap:anywhere]";
 
 export const SavingsCalculator = ({
   defaultBudget,
@@ -129,11 +102,8 @@ export const SavingsCalculator = ({
   invoiceYears,
   bonusAmount,
   installmentCount,
-  deadline,
-  cantons,
   defaultIncome,
   defaultPeople,
-  text,
 }: SavingsCalculatorProps) => {
   const [typedIncome, setTypedIncome] = useState(String(defaultIncome));
   const [typedBudget, setTypedBudget] = useState(String(defaultBudget));
@@ -145,9 +115,7 @@ export const SavingsCalculator = ({
     void askVisitorCanton().then(setAnsweredCanton);
   }, []);
 
-  const canton =
-    cantons.find(({ code }) => code === (clickedCanton ?? answeredCanton)) ??
-    cantons[0];
+  const canton: Canton = clickedCanton ?? answeredCanton ?? "VD";
   const income = positiveAmountOf(typedIncome);
   const budget = positiveAmountOf(typedBudget);
   const savings =
@@ -160,43 +128,31 @@ export const SavingsCalculator = ({
           invoiceYears,
           bonusAmount,
           installmentCount,
-          canton: canton.code,
+          canton,
           income,
           people,
         });
-  const values = savings
-    ? textValuesOf({
-        savings,
-        bonusAmount,
-        installmentCount,
-        deadline,
-      })
-    : {};
 
   return (
-    <section
-      className={`${styles.root} @container flex flex-col gap-10 leading-normal`}
-    >
-      <div className="flex flex-col gap-5">
-        <div className="grid gap-5 @xl:grid-cols-2">
+    <section className={`${styles.root} flex flex-col gap-4 sm:gap-6`}>
+      <div className={`${styles.glass} flex flex-col gap-6 p-5 sm:p-8`}>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <AmountField step={100} value={typedIncome} onChange={setTypedIncome}>
+            Revenu annuel de votre foyer
+          </AmountField>
           <AmountField
-            label={text.incomeLabel}
-            unit={text.amountUnit}
-            step={100}
-            value={typedIncome}
-            onChange={setTypedIncome}
-          />
-          <AmountField
-            label={text.budgetLabel}
-            unit={text.amountUnit}
             step={1000}
             value={typedBudget}
             onChange={setTypedBudget}
-          />
+          >
+            Votre budget
+          </AmountField>
         </div>
 
         <fieldset className="min-w-0">
-          <legend className="text-sm">{text.peopleLabel}</legend>
+          <legend className="text-xs text-(--calculator-muted)">
+            Personnes dans votre foyer
+          </legend>
           <div className="mt-2 grid grid-cols-5 gap-2">
             {peopleChoices.map((choice) => (
               <ChoiceButton
@@ -210,72 +166,87 @@ export const SavingsCalculator = ({
           </div>
         </fieldset>
 
-        <fieldset aria-label={text.cantonGroupLabel} className="min-w-0">
+        <fieldset className="min-w-0">
           <div className="grid grid-cols-2 gap-2">
-            {cantons.map(({ code, label }) => (
-              <ChoiceButton
-                key={code}
-                isSelected={code === canton.code}
-                onSelect={() => setClickedCanton(code)}
-              >
-                {label}
-              </ChoiceButton>
-            ))}
+            <ChoiceButton
+              isSelected={canton === "VD"}
+              onSelect={() => setClickedCanton("VD")}
+            >
+              Vaud
+            </ChoiceButton>
+            <ChoiceButton
+              isSelected={canton === "GE"}
+              onSelect={() => setClickedCanton("GE")}
+            >
+              Genève
+            </ChoiceButton>
           </div>
         </fieldset>
       </div>
 
-      <div aria-live="polite" className="flex flex-col gap-6">
+      <div aria-live="polite" className="flex flex-col gap-4 sm:gap-6">
         {savings ? (
           <>
-            <h2 className="text-xl font-medium">{text.resultHeading}</h2>
-            <table className="block w-full @xl:table">
-              <thead className="hidden @xl:table-header-group">
-                <tr>
-                  <td />
-                  <th
-                    scope="col"
-                    className="pb-2 text-left align-bottom text-sm font-medium"
-                  >
-                    {text.resultColumns.deductible}
-                  </th>
-                  <th
-                    scope="col"
-                    className="pb-2 text-left align-bottom text-sm font-medium"
-                  >
-                    {text.resultColumns.cash}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="block @xl:table-row-group [&>tr:last-child]:text-(--calculator-loss) [&>tr:not(:last-child)]:text-(--calculator-gain)">
-                {text.resultRows.map(({ label, deductible, cash }) => (
-                  <tr
-                    key={label}
-                    className="block border-t border-(--calculator-line) py-4 @xl:table-row @xl:py-0"
-                  >
-                    <th
-                      scope="row"
-                      className="block text-left font-medium @xl:table-cell @xl:py-4 @xl:pr-4 @xl:align-bottom"
-                    >
-                      {label}
-                    </th>
-                    <ResultCell
-                      column={text.resultColumns.deductible}
-                      result={deductible}
-                      values={values}
-                    />
-                    <ResultCell
-                      column={text.resultColumns.cash}
-                      result={cash}
-                      values={values}
-                    />
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
+              <article
+                className={`${styles.glass} @container flex min-w-0 flex-col p-5 text-(--calculator-gain) sm:p-8`}
+              >
+                <h2 className="flex items-center gap-2.5 text-sm">
+                  <span
+                    aria-hidden="true"
+                    className="size-2.5 shrink-0 rounded-full bg-current"
+                  />
+                  Avant le 1er janvier 2029
+                </h2>
+                <p className="mt-6 border-t border-(--calculator-line) pt-5 text-xs opacity-70">
+                  Économies cash : jusqu'à
+                </p>
+                <p className={amountClassName}>
+                  <Amount amount={savings.beforeDeadline} />
+                </p>
+                <p className="mt-6 border-t border-(--calculator-line) pt-5 text-xs opacity-70">
+                  Défiscalisable : jusqu'à
+                </p>
+                <p className={amountClassName}>
+                  <Amount amount={savings.deductibleCost} />
+                </p>
+              </article>
+
+              <article
+                className={`${styles.glass} @container flex min-w-0 flex-col p-5 text-(--calculator-loss) sm:p-8`}
+              >
+                <h2 className="flex items-center gap-2.5 text-sm">
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-3 shrink-0 bg-current [clip-path:polygon(50%_0,100%_100%,0_100%)]"
+                  />
+                  Après le 1er janvier 2029
+                </h2>
+                <p className="mt-6 border-t border-(--calculator-line) pt-5 text-xs opacity-70">
+                  Économies cash :
+                </p>
+                <p className={amountClassName}>
+                  <Amount amount={savings.afterDeadline} />
+                </p>
+                <p className="mt-6 border-t border-(--calculator-line) pt-5 text-xs opacity-70">
+                  Défiscalisable :
+                </p>
+                <p className={amountClassName}>CHF 0</p>
+              </article>
+            </div>
+
+            <p
+              className={`${styles.glass} p-5 text-sm leading-relaxed text-(--calculator-muted) sm:p-6`}
+            >
+              2027 est votre dernière année pour étaler votre déduction sur deux
+              ans. En 2028, il ne vous reste qu'un an. En 2029, votre déduction
+              disparaît.
+            </p>
           </>
         ) : (
-          <p className="text-lg">{text.missingAmounts}</p>
+          <p className={`${styles.glass} p-5 text-base sm:p-8`}>
+            Indiquez votre revenu et votre budget pour obtenir votre résultat.
+          </p>
         )}
       </div>
     </section>
