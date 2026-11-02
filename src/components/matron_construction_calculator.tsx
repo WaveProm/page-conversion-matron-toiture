@@ -432,7 +432,7 @@ export const MatronConstructionCalculator = () => (
     defaultIncome={118700}
     defaultPeople="3"
     text={{
-      incomeLabel: "Revenu annuel",
+      incomeLabel: "Revenu annuel du foyer",
       budgetLabel: "Budget",
       amountUnit: "CHF",
       peopleLabel: "Personnes dans le foyer",
@@ -440,27 +440,41 @@ export const MatronConstructionCalculator = () => (
       resultGroups: [
         {
           heading: "Avant le {deadline}",
-          results: [
-            { label: "Défiscalisable : jusqu'à", amount: "{deductibleCost}" },
-            {
-              label: "Économies réelles : jusqu'à",
-              amount: "{beforeDeadline}",
-            },
-          ],
+          cash: {
+            label: "Économies cash : jusqu'à",
+            amount: "{cashBeforeDeadline}",
+          },
+          deductible: {
+            label: "Défiscalisable : jusqu'à",
+            amount: "{deductibleCost}",
+          },
         },
         {
           heading: "Après le {deadline}",
-          results: [
-            { label: "Défiscalisable :", amount: "CHF 0" },
-            { label: "Économies réelles : jusqu'à", amount: "{afterDeadline}" },
-          ],
+          cash: {
+            label: "Économies cash : jusqu'à",
+            amount: "{cashAfterDeadline}",
+          },
+          deductible: { label: "Défiscalisable :", amount: "CHF 0" },
         },
       ],
-      subsidyCondition:
-        "Subvention comprise si vos combles sont déjà chauffés et que le toit n'est pas rehaussé.",
+      sum: {
+        rows: [
+          { label: "Impôt économisé", amount: "{taxSaved}" },
+          {
+            label:
+              "Subvention, si vos combles sont déjà chauffés et que le toit n'est pas rehaussé",
+            amount: "{subsidy}",
+          },
+          {
+            label:
+              "CECB Plus offert (obligatoire dès CHF 10'000 de subvention)",
+            amount: "{bonus}",
+          },
+        ],
+        total: { label: "Économies cash", amount: "{cashBeforeDeadline}" },
+      },
       offer: [
-        "Offert : inspection CECB Plus d'une valeur de {bonus} (obligatoire dès CHF 10'000 de subvention).",
-        "Avantage total : jusqu'à {totalAdvantage}.",
         "3 ans d'entretien de la toiture offerts.",
         "Paiement : {installmentCount} versements de {installment}.",
       ],
@@ -468,30 +482,16 @@ export const MatronConstructionCalculator = () => (
         "Indiquez le revenu et le budget pour obtenir le résultat.",
       invoiceSplits: {
         oneInvoice:
-          "Ce montant vient d'une seule facture finale, datée au plus tard le 31.12.2028.",
-        perYear: "Ce montant vient d'une facture par année, en {invoiceYears}.",
+          "L'impôt économisé vient d'une seule facture finale, datée au plus tard le 31.12.2028.",
+        perYear:
+          "L'impôt économisé vient d'une facture par année, en {invoiceYears}.",
       },
       detail: [
-        { line: "Subvention : {subsidy}." },
-        {
-          line: "Part déductible, subvention déduite : {deductibleCost}, le coût du même toit refait sans rehausse ni changement de pente. Elle se lit sur le devis, travail par travail.",
-          source: (
-            <>
-              <a href={federalCourtRuling}>9C_442/2025, consid. 3.4 et 3.6</a>{" "}
-              et{" "}
-              <a href={federalTaxDocumentation}>
-                AFC, documentation fiscale, février 2026, p. 31
-              </a>
-              , lu le 30.10.2026.
-            </>
-          ),
-        },
-        { line: "Part non déductible : {plusValue}." },
-        { line: "Reste à payer, économie déduite : {remaining}." },
-        { line: "{invoiceSplit}" },
-        {
-          line: "Le même chantier, facturé dès le {deadline} : aucune économie d'impôt. Montant perdu : {lost}.",
-        },
+        "Part déductible, subvention déduite : {deductibleCost}, le coût du même toit refait sans rehausse ni changement de pente. Elle se lit sur le devis, travail par travail.",
+        "Part non déductible : {plusValue}.",
+        "Reste à payer, économie déduite : {remaining}.",
+        "{invoiceSplit}",
+        "Le même chantier, facturé dès le {deadline} : aucune économie d'impôt. Montant perdu : {taxSaved}.",
       ],
       estimate:
         "Estimation arrondie à la centaine inférieure : le montant dépend de votre déclaration d'impôt.",

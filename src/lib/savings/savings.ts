@@ -31,9 +31,10 @@ export type Savings = {
   beforeDeadline: number;
   afterDeadline: number;
   invoiceSplit: InvoiceSplit;
-  totalAdvantage: number;
+  cashBeforeDeadline: number;
+  cashAfterDeadline: number;
   installment: number;
-  lost: number;
+  taxSaved: number;
   subsidy: number;
   deductibleCost: number;
   plusValue: number;
@@ -113,9 +114,10 @@ export const savingsOf = ({
     beforeDeadline,
     afterDeadline,
     invoiceSplit,
-    totalAdvantage: beforeDeadline + bonusAmount,
+    cashBeforeDeadline: beforeDeadline + bonusAmount,
+    cashAfterDeadline: afterDeadline + bonusAmount,
     installment: budget / installmentCount,
-    lost: beforeDeadline - afterDeadline,
+    taxSaved: beforeDeadline - afterDeadline,
     subsidy: afterDeadline,
     deductibleCost: roundDown(insulation.deductibleCost),
     plusValue: roundDown(transformation.plusValue),

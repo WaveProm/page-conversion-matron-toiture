@@ -32,10 +32,34 @@ const defaultIncome = 118700;
 const defaultPeople: People = "3";
 const expectedDefaults: Record<
   Canton,
-  { a: number; x: number; y: number; z: number; w: number }
+  {
+    cashBefore: number;
+    deductible: number;
+    cashAfter: number;
+    tax: number;
+    subsidy: number;
+    cecb: number;
+    installment: number;
+  }
 > = {
-  VD: { a: 94000, x: 20400, y: 6000, z: 22900, w: 68800 },
-  GE: { a: 79000, x: 32000, y: 21000, z: 34500, w: 68800 },
+  VD: {
+    cashBefore: 22900,
+    deductible: 94000,
+    cashAfter: 8500,
+    tax: 14400,
+    subsidy: 6000,
+    cecb: 2500,
+    installment: 68800,
+  },
+  GE: {
+    cashBefore: 34500,
+    deductible: 79000,
+    cashAfter: 23500,
+    tax: 11000,
+    subsidy: 21000,
+    cecb: 2500,
+    installment: 68800,
+  },
 };
 
 type StoredCase = {
@@ -199,14 +223,20 @@ for (const canton of ["VD", "GE"] as const) {
     defaultInvoiceYears.length *
     taxSavingOfDefaults(deductibleCost / defaultInvoiceYears.length);
   const shown = {
-    a: savings.deductibleCost,
-    x: savings.beforeDeadline,
-    y: savings.afterDeadline,
-    z: savings.totalAdvantage,
-    w: savings.installment,
+    cashBefore: savings.cashBeforeDeadline,
+    deductible: savings.deductibleCost,
+    cashAfter: savings.cashAfterDeadline,
+    tax: savings.taxSaved,
+    subsidy: savings.subsidy,
+    cecb: defaultBonusAmount,
+    installment: savings.installment,
   };
   say(
-    `Default inputs, ${canton}: a ${shown.a}, x ${shown.x}, y ${shown.y}, z ${shown.z}, w ${shown.w}, subsidy ${subsidy}, deductible ${deductibleCost}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
+    `Default inputs, ${canton}: cash before ${shown.cashBefore}, deductible ${shown.deductible}, cash after ${shown.cashAfter}, tax ${shown.tax}, subsidy ${shown.subsidy}, CECB ${shown.cecb}, installment ${shown.installment}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
+  );
+  check(
+    shown.tax + shown.subsidy + shown.cecb === shown.cashBefore,
+    `${canton}: the rows ${shown.tax}, ${shown.subsidy} and ${shown.cecb} do not add up to ${shown.cashBefore}`,
   );
   check(
     savings.beforeDeadline ===

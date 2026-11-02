@@ -16,11 +16,13 @@ import styles from "./savings_calculator.module.css";
 
 type CantonChoice = { code: Canton; label: string };
 
-type DetailLine = { line: string; source?: ReactNode };
+type LabelledAmount = { label: string; amount: string };
 
-type Result = { label: string; amount: string };
-
-type ResultGroup = { heading: string; results: readonly Result[] };
+type ResultGroup = {
+  heading: string;
+  cash: LabelledAmount;
+  deductible: LabelledAmount;
+};
 
 export type SavingsCalculatorText = {
   incomeLabel: string;
@@ -29,11 +31,11 @@ export type SavingsCalculatorText = {
   peopleLabel: string;
   cantonGroupLabel: string;
   resultGroups: readonly ResultGroup[];
-  subsidyCondition: string;
+  sum: { rows: readonly LabelledAmount[]; total: LabelledAmount };
   offer: readonly string[];
   missingAmounts: string;
   invoiceSplits: Readonly<Record<InvoiceSplit, string>>;
-  detail: readonly DetailLine[];
+  detail: readonly string[];
   estimate: string;
   proofsTitle: string;
   taxTables: TaxTablesText;
@@ -169,41 +171,6 @@ export const SavingsCalculator = ({
     <section
       className={`${styles.root} @container flex flex-col gap-10 leading-normal`}
     >
-      <div aria-live="polite" className="flex flex-col gap-4">
-        {savings ? (
-          <>
-            <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8">
-              {text.resultGroups.map(({ heading, results }) => (
-                <div key={heading} className="last:text-(--calculator-muted)">
-                  <dt className="font-medium">{fillText(heading, values)}</dt>
-                  {results.map(({ label, amount }) => (
-                    <dd
-                      key={label}
-                      className="mt-4 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums"
-                    >
-                      <span className="mb-1 block text-sm leading-normal font-normal tracking-normal">
-                        {label}
-                      </span>{" "}
-                      {fillText(amount, values)}
-                    </dd>
-                  ))}
-                </div>
-              ))}
-            </dl>
-            <p className="text-sm text-(--calculator-muted)">
-              {text.subsidyCondition}
-            </p>
-            <ul className="flex flex-col gap-1 border-t border-(--calculator-line) pt-4">
-              {text.offer.map((line) => (
-                <li key={line}>{fillText(line, values)}</li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="text-lg">{text.missingAmounts}</p>
-        )}
-      </div>
-
       <div className="flex flex-col gap-5">
         <div className="grid gap-5 @xl:grid-cols-2">
           <AmountField
@@ -252,18 +219,66 @@ export const SavingsCalculator = ({
         </fieldset>
       </div>
 
-      <div className="flex flex-col gap-2 [&_a]:underline [&_a]:underline-offset-2">
-        {savings
-          ? text.detail.map(({ line, source }) => (
-              <p key={line}>
-                {fillText(line, values)} {source}
-              </p>
-            ))
-          : null}
-        <p className="mt-2 text-sm text-(--calculator-muted)">
-          {text.estimate}
-        </p>
+      <div aria-live="polite" className="flex flex-col gap-6">
+        {savings ? (
+          <>
+            <dl className="grid gap-6 @xl:grid-cols-2 @xl:gap-8">
+              {text.resultGroups.map(({ heading, cash, deductible }) => (
+                <div key={heading} className="last:text-(--calculator-muted)">
+                  <dt className="font-medium">{fillText(heading, values)}</dt>
+                  <dd className="mt-4 text-[length:clamp(2.25rem,15cqw,3rem)] leading-none font-medium tracking-tight whitespace-nowrap tabular-nums">
+                    <span className="mb-1 block text-sm leading-normal font-normal tracking-normal">
+                      {cash.label}
+                    </span>{" "}
+                    {fillText(cash.amount, values)}
+                  </dd>
+                  <dd className="mt-4 text-2xl leading-none font-medium tracking-tight whitespace-nowrap tabular-nums">
+                    <span className="mb-1 block text-sm leading-normal font-normal tracking-normal">
+                      {deductible.label}
+                    </span>{" "}
+                    {fillText(deductible.amount, values)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <dl className="flex flex-col gap-2 border-t border-(--calculator-line) pt-4 tabular-nums">
+              {text.sum.rows.map(({ label, amount }) => (
+                <div
+                  key={label}
+                  className="flex items-baseline justify-between gap-4"
+                >
+                  <dt>{label}</dt>
+                  <dd className="whitespace-nowrap">
+                    {fillText(amount, values)}
+                  </dd>
+                </div>
+              ))}
+              <div className="flex items-baseline justify-between gap-4 border-t border-(--calculator-line) pt-2 font-medium">
+                <dt>{text.sum.total.label}</dt>
+                <dd className="whitespace-nowrap">
+                  {fillText(text.sum.total.amount, values)}
+                </dd>
+              </div>
+            </dl>
+            <p className="text-sm text-(--calculator-muted)">{text.estimate}</p>
+            <ul className="flex flex-col gap-1">
+              {text.offer.map((line) => (
+                <li key={line}>{fillText(line, values)}</li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="text-lg">{text.missingAmounts}</p>
+        )}
       </div>
+
+      {savings ? (
+        <div className="flex flex-col gap-1 text-xs text-(--calculator-muted)">
+          {text.detail.map((line) => (
+            <p key={line}>{fillText(line, values)}</p>
+          ))}
+        </div>
+      ) : null}
 
       <details>
         <summary className="cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink)">
