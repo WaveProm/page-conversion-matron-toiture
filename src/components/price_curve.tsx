@@ -1,23 +1,25 @@
 import {
   CURVE_VIEW_BOX,
-  priceLine,
-  priceTicks,
+  indexLinePoints,
+  indexTicks,
   yearTicks,
 } from "@/lib/house_prices/curve_geometry";
-import { formatChf } from "@/lib/savings/format";
 
-const geneve = priceLine("geneve_chf_m2");
-const vaud = priceLine("vaud_chf_m2");
+const chartLabel = "Prix des maisons en Région lémanique, indice 100 en 2000";
 
 export const PriceCurve = () => (
-  <div className="mt-6 pr-18 pb-6 sm:mt-8">
+  <>
+    <p className="mt-6 text-[15px] font-light text-balance sm:mt-8 sm:text-lg">
+      {chartLabel}
+    </p>
     <svg
-      aria-hidden="true"
-      className="block h-44 w-full overflow-visible fill-(--calculator-muted) text-xs font-light tracking-tight"
+      role="img"
+      aria-label={chartLabel}
+      className="mt-3 mb-6 block h-36 w-[calc(100%-2.25rem)] overflow-visible fill-(--calculator-muted) text-xs font-light tracking-tight sm:h-40"
     >
       <g strokeDasharray="6 5" className="stroke-(--calculator-line)">
-        {priceTicks.map(({ price, y }) => (
-          <line key={price} x1="0" x2="100%" y1={y} y2={y} />
+        {indexTicks.map(({ value, y }) => (
+          <line key={value} x1="0" x2="100%" y1={y} y2={y} />
         ))}
       </g>
       <svg
@@ -27,49 +29,32 @@ export const PriceCurve = () => (
         viewBox={CURVE_VIEW_BOX}
         preserveAspectRatio="none"
         overflow="visible"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="fill-none stroke-[1.5px]"
       >
         <polyline
-          points={vaud.points}
+          points={indexLinePoints}
           vectorEffect="non-scaling-stroke"
-          className="stroke-[#16a74e]"
-        />
-        <polyline
-          points={geneve.points}
-          vectorEffect="non-scaling-stroke"
-          className="stroke-[#ffd100]"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="fill-none stroke-(--calculator-ink) stroke-[1.5px]"
         />
       </svg>
-      {priceTicks.map(({ price, y }) => (
-        <text key={price} x="100%" y={y} dx="10" dy="0.35em">
-          {formatChf(price)}
+      {indexTicks.map(({ value, y }) => (
+        <text key={value} x="100%" y={y} dx="10" dy="0.35em">
+          {value}
         </text>
       ))}
-      {yearTicks.map(({ year, x, anchor }) => (
-        <text key={year} x={x} y="100%" dy="1.6em" textAnchor={anchor}>
+      {yearTicks.map(({ year, x, anchor, isKeptWhenNarrow }) => (
+        <text
+          key={year}
+          x={x}
+          y="100%"
+          dy="1.6em"
+          textAnchor={anchor}
+          className={isKeptWhenNarrow ? undefined : "max-[359px]:hidden"}
+        >
           {year}
         </text>
       ))}
-      <text
-        x="100%"
-        y={geneve.endY}
-        dy="-0.25em"
-        textAnchor="end"
-        className="fill-[#ffd100] font-normal"
-      >
-        Genève
-      </text>
-      <text
-        x="100%"
-        y={vaud.endY}
-        dy="1.65em"
-        textAnchor="end"
-        className="fill-[#16a74e] font-normal"
-      >
-        Vaud
-      </text>
     </svg>
-  </div>
+  </>
 );
