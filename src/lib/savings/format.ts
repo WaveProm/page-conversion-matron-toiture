@@ -1,4 +1,4 @@
-import type { InvoiceSplit, Savings } from "./savings.ts";
+import type { Savings } from "./savings.ts";
 
 export const formatGrouped = (amount: number): string =>
   String(Math.abs(Math.round(amount))).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
@@ -40,23 +40,16 @@ export const fillText = (
 
 export const textValuesOf = ({
   savings,
-  invoiceYears,
-  invoiceSplits,
   bonusAmount,
   installmentCount,
   deadline,
 }: {
   savings: Savings;
-  invoiceYears: readonly number[];
-  invoiceSplits: Readonly<Record<InvoiceSplit, string>>;
   bonusAmount: number;
   installmentCount: number;
   deadline: string;
 }): Record<string, string> => ({
   deadline: formatDeadline(deadline),
-  invoiceSplit: fillText(invoiceSplits[savings.invoiceSplit], {
-    invoiceYears: formatYears(invoiceYears),
-  }),
   cashBeforeDeadline: formatChf(savings.cashBeforeDeadline),
   cashAfterDeadline: formatChf(savings.cashAfterDeadline),
   bonus: formatChf(bonusAmount),

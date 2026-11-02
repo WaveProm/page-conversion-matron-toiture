@@ -4,7 +4,8 @@ import { flatRateDeduction, taxReadings } from "@/lib/savings/tax_saving";
 
 const defaultBudget = 344000;
 const deductibleAtDefaultBudget = 100000;
-const subsidisedSurface = 150;
+const subsidisedSurface = 0;
+const companyFigureSurface = 150;
 const bonusAmount = 2500;
 const deadline = "2029-01-01";
 
@@ -105,8 +106,8 @@ const Proofs = () => {
         par le tribunal cantonal et que le Tribunal fédéral ne remet pas en
         cause. <a href={federalCourtRuling}>9C_442/2025, consid. 3.4 et 3.6</a>,
         lu le 30.10.2026. {formatChf(deductibleAtDefaultBudget)} sur{" "}
-        {subsidisedSurface} m² est le chiffre de l'entreprise, et non un chiffre
-        officiel.
+        {companyFigureSurface} m² est le chiffre de l'entreprise, et non un
+        chiffre officiel.
       </p>
       <p>
         Aucune source officielle ne donne de pourcentage : la part se lit sur le
@@ -175,8 +176,8 @@ const Proofs = () => {
         30.10.2026.
       </p>
       <p>
-        Subvention : {subsidisedSurface} m² à CHF 40/m² en Vaud et à CHF 140/m²
-        à Genève.{" "}
+        Subvention : {companyFigureSurface} m² à CHF 40/m² en Vaud et à CHF
+        140/m² à Genève.{" "}
         <a href={vaudBuildingProgramme}>
           Vaud, Programme Bâtiments 2026, p. 13
         </a>{" "}
@@ -346,8 +347,8 @@ const Proofs = () => {
         par le budget du projet.
       </p>
       <p>
-        Surface subventionnée, {subsidisedSurface} m² : la surface du chiffre de
-        l'entreprise, hypothèse sans source officielle.
+        Surface subventionnée, {companyFigureSurface} m² : la surface du chiffre
+        de l'entreprise, hypothèse sans source officielle.
       </p>
 
       <h3>Les tests contre le calculateur fédéral</h3>
@@ -456,69 +457,36 @@ export const MatronConstructionCalculator = () => (
     defaultIncome={118700}
     defaultPeople="3"
     text={{
-      incomeLabel: "Revenu annuel du foyer",
-      budgetLabel: "Budget",
+      incomeLabel: "Revenu annuel de votre foyer",
+      budgetLabel: "Votre budget",
       amountUnit: "CHF",
-      peopleLabel: "Personnes dans le foyer",
+      peopleLabel: "Personnes dans votre foyer",
       cantonGroupLabel: "Canton",
       resultGroups: [
         {
           heading: "Avant le {deadline}",
-          cash: {
-            label: "Économies cash : jusqu'à",
-            amount: "{cashBeforeDeadline}",
-          },
-          deductible: {
-            label: "Défiscalisable : jusqu'à",
-            amount: "{deductibleCost}",
-          },
+          results: [
+            {
+              label: "Économies cash : jusqu'à",
+              amount: "{cashBeforeDeadline}",
+            },
+            { label: "Défiscalisable : jusqu'à", amount: "{deductibleCost}" },
+          ],
         },
         {
           heading: "Après le {deadline}",
-          cash: {
-            label: "Économies cash : jusqu'à",
-            amount: "{cashAfterDeadline}",
-          },
-          deductible: { label: "Défiscalisable :", amount: "CHF 0" },
+          results: [
+            { label: "Économies cash :", amount: "{cashAfterDeadline}" },
+            { label: "Défiscalisable :", amount: "CHF 0" },
+          ],
         },
       ],
-      sum: {
-        rows: [
-          { label: "Impôt économisé", amount: "{taxSaved}" },
-          {
-            label:
-              "Subvention, si vos combles sont déjà chauffés et que le toit n'est pas rehaussé",
-            amount: "{subsidy}",
-          },
-          {
-            label:
-              "CECB Plus offert (obligatoire dès CHF 10'000 de subvention)",
-            amount: "{bonus}",
-          },
-        ],
-        total: { label: "Économies cash", amount: "{cashBeforeDeadline}" },
-      },
       offer: [
-        "3 ans d'entretien de la toiture offerts.",
-        "Paiement : {installmentCount} versements de {installment}.",
+        "Dont votre CECB Plus offert : {bonus} (obligatoire dès CHF 10'000 de subvention).",
+        "Votre paiement : {installmentCount} versements de {installment}.",
       ],
       missingAmounts:
-        "Indiquez le revenu et le budget pour obtenir le résultat.",
-      invoiceSplits: {
-        oneInvoice:
-          "L'impôt économisé vient d'une seule facture finale, datée au plus tard le 31.12.2028.",
-        perYear:
-          "L'impôt économisé vient d'une facture par année, en {invoiceYears}.",
-      },
-      detail: [
-        "Part déductible, subvention déduite : {deductibleCost}, le coût du même toit refait sans rehausse ni changement de pente. Elle se lit sur le devis, travail par travail.",
-        "Part non déductible : {plusValue}.",
-        "Reste à payer, impôt économisé et subvention déduits : {remaining}.",
-        "{invoiceSplit}",
-        "Le même chantier, facturé dès le {deadline} : aucune économie d'impôt. Montant perdu : {taxSaved}.",
-      ],
-      estimate:
-        "Estimation arrondie à la centaine inférieure : le montant dépend de votre déclaration d'impôt.",
+        "Indiquez votre revenu et votre budget pour obtenir votre résultat.",
       proofsTitle: "Preuves et sources",
       taxTables: {
         summary: "{canton}, {household}",

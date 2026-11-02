@@ -1,6 +1,8 @@
 .root {
   --calculator-ink: var(--savings-ink, #111114);
   --calculator-muted: var(--savings-muted, #5c5c66);
+  --calculator-gain: var(--savings-gain, #166534);
+  --calculator-loss: var(--savings-loss, #b91c1c);
   --calculator-line: var(--savings-line, #8e8e99);
   --calculator-surface: var(--savings-surface, #ffffff);
   --calculator-wash: var(--savings-wash, #f2f2f5);

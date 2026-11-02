@@ -24,7 +24,7 @@ const tolerance = 300;
 const deductibleShareOfStoredCases = 0.3;
 const defaultBudget = 344000;
 const defaultDeductibleShare = 100000 / 344000;
-const defaultSubsidisedSurface = 150;
+const defaultSubsidisedSurface = 0;
 const defaultInvoiceYears = [2027, 2028];
 const defaultBonusAmount = 2500;
 const defaultInstallmentCount = 5;
@@ -36,28 +36,19 @@ const expectedDefaults: Record<
     cashBefore: number;
     deductible: number;
     cashAfter: number;
-    tax: number;
-    subsidy: number;
-    cecb: number;
     installment: number;
   }
 > = {
   VD: {
-    cashBefore: 22900,
-    deductible: 94000,
-    cashAfter: 8500,
-    tax: 14400,
-    subsidy: 6000,
-    cecb: 2500,
+    cashBefore: 17900,
+    deductible: 100000,
+    cashAfter: 2500,
     installment: 68800,
   },
   GE: {
-    cashBefore: 34500,
-    deductible: 79000,
-    cashAfter: 23500,
-    tax: 11000,
-    subsidy: 21000,
-    cecb: 2500,
+    cashBefore: 16200,
+    deductible: 100000,
+    cashAfter: 2500,
     installment: 68800,
   },
 };
@@ -226,17 +217,15 @@ for (const canton of ["VD", "GE"] as const) {
     cashBefore: savings.cashBeforeDeadline,
     deductible: savings.deductibleCost,
     cashAfter: savings.cashAfterDeadline,
-    tax: savings.taxSaved,
-    subsidy: savings.subsidy,
-    cecb: defaultBonusAmount,
     installment: savings.installment,
   };
   say(
-    `Default inputs, ${canton}: cash before ${shown.cashBefore}, deductible ${shown.deductible}, cash after ${shown.cashAfter}, tax ${shown.tax}, subsidy ${shown.subsidy}, CECB ${shown.cecb}, installment ${shown.installment}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
+    `Default inputs, ${canton}: cash before ${shown.cashBefore}, deductible ${shown.deductible}, cash after ${shown.cashAfter}, installment ${shown.installment}, split ${savings.invoiceSplit}, one invoice ${Math.round(oneInvoice)}, one invoice per year ${Math.round(perYear)}.`,
   );
   check(
-    shown.tax + shown.subsidy + shown.cecb === shown.cashBefore,
-    `${canton}: the rows ${shown.tax}, ${shown.subsidy} and ${shown.cecb} do not add up to ${shown.cashBefore}`,
+    savings.taxSaved + savings.subsidy + defaultBonusAmount ===
+      shown.cashBefore,
+    `${canton}: tax ${savings.taxSaved}, subsidy ${savings.subsidy} and CECB ${defaultBonusAmount} do not add up to ${shown.cashBefore}`,
   );
   check(
     savings.beforeDeadline ===
