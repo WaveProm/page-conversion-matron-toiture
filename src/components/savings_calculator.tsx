@@ -191,16 +191,21 @@ export const SavingsCalculator = ({
         <div aria-live="polite" className="grid gap-(--calculator-gutter)">
           {result ? (
             <>
-              <p
-                className={`${styles.card} @container p-4 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums`}
-              >
-                -
-                {displayedPercentOf(
-                  result.savings.beforeDeadline,
-                  result.budget,
-                )}
-                %
-              </p>
+              {result.savings.invoiceYearsTax > 0 && (
+                <div className={`${styles.card} @container p-4`}>
+                  <p className="text-[11px] opacity-75">
+                    Sur vos impôts 2027 et 2028 : jusqu'à
+                  </p>
+                  <p className="mt-1 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums">
+                    -
+                    {displayedPercentOf(
+                      result.savings.beforeDeadline,
+                      result.savings.invoiceYearsTax,
+                    )}
+                    %
+                  </p>
+                </div>
+              )}
               <div className="grid gap-(--calculator-gutter) md:grid-cols-2">
                 <article
                   className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-gain)`}
