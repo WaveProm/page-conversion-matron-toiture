@@ -1,6 +1,9 @@
 import { PlanBackgroundVideo } from "@/components/plan_background_video";
 import { PriceCurve } from "@/components/price_curve";
+import { formatGrouped } from "@/lib/savings/format";
 import styles from "./savings_calculator.module.css";
+
+const romandyAverageChfM2 = 0;
 
 export const PriceSection = () => (
   <section
@@ -8,35 +11,22 @@ export const PriceSection = () => (
   >
     <PlanBackgroundVideo />
     <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
-      <div className={styles.bento}>
-        <div className={`${styles.card} min-w-0 p-4`}>
-          <h2 className="text-[1.375rem] leading-8 font-medium tracking-tight text-balance sm:text-[1.75rem] sm:leading-9">
-            <span className="block">
-              CHF 15'590 <span className="whitespace-nowrap">le m²</span> à
-              Genève.
-            </span>{" "}
-            <span className="block">CHF 10'062 à Vaud.</span>
-          </h2>
-          <p className="mt-2 text-[15px] leading-7 tracking-tight text-balance sm:text-[17px]">
-            <span className="block">
-              C'est le prix <span className="whitespace-nowrap">d'un m²</span>{" "}
-              de maison.
-            </span>{" "}
-            <span className="block">Personne ne le paie pour un grenier.</span>
+      <h1 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
+        Augmentez votre surface habitable, augmentez la valeur de votre bien.
+      </h1>
+      <div className={`${styles.bento} bg-[rgb(14_16_20/0.32)]`}>
+        <div className={`${styles.card} @container min-w-0 p-5 sm:p-7`}>
+          <p className="text-[15px] font-light sm:text-lg">
+            Prix moyen au m² en Suisse romande
           </p>
-        </div>
-        <figure className={`${styles.card} min-w-0 p-4`}>
-          <figcaption className="text-[1.375rem] leading-8 font-medium tracking-tight text-balance sm:text-[1.75rem] sm:leading-9">
-            <span className="whitespace-nowrap">+141 % à Genève</span> et{" "}
-            <span className="whitespace-nowrap">+133 % à Vaud</span> depuis
-            2001.
-          </figcaption>
+          <p className="mt-6 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight sm:mt-9 md:text-[3.5rem]">
+            {formatGrouped(romandyAverageChfM2)}{" "}
+            <span className="text-xs font-light tracking-normal text-(--calculator-muted)">
+              CHF
+            </span>
+          </p>
           <PriceCurve />
-          <p className="mt-3 border-t border-(--calculator-line-low) pt-2.5 text-xs text-(--calculator-ink)">
-            Prix moyen d'offre des maisons, Neho, 31.10.2026. Évolution des
-            maisons, RealAdvisor, 2001-2026.
-          </p>
-        </figure>
+        </div>
       </div>
     </div>
   </section>
