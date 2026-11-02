@@ -443,7 +443,7 @@ export const MatronConstructionCalculator = () => (
       subsidyCondition:
         "Subvention comprise si vos combles sont déjà chauffés et que le toit n'est pas rehaussé.",
       offer: [
-        "CECB Plus offert : {bonus}.",
+        "Offert : inspection CECB Plus d'une valeur de {bonus} (obligatoire dès CHF 10'000 de subvention).",
         "Avantage total : jusqu'à {totalAdvantage}.",
         "3 ans d'entretien de la toiture offerts.",
         "Paiement : {installmentCount} versements de {installment}.",
