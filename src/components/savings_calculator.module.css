@@ -1,23 +1,49 @@
 .root {
   --calculator-ink: var(--savings-ink, #f5f5f7);
-  --calculator-muted: var(--savings-muted, rgb(245 245 247 / 0.62));
+  --calculator-muted: var(--savings-muted, rgb(245 245 247 / 0.6));
   --calculator-gain: var(--savings-gain, #6ee7a0);
+  --calculator-gain-bright: var(--savings-gain-bright, #c9ffde);
   --calculator-loss: var(--savings-loss, #ff7a70);
-  --calculator-line: var(--savings-line, rgb(255 255 255 / 0.14));
-  --calculator-glass: var(--savings-glass, rgb(22 22 26 / 0.55));
+  --calculator-loss-bright: var(--savings-loss-bright, #ffd3ce);
+  --calculator-line: var(--savings-line, rgb(190 222 232 / 0.18));
+  --calculator-line-low: var(--savings-line-low, rgb(255 255 255 / 0.05));
+  --calculator-inset: var(--savings-inset, rgb(170 216 230 / 0.16));
+  --calculator-sheen-cool: var(--savings-sheen-cool, rgb(125 190 210 / 0.12));
+  --calculator-sheen-warm: var(--savings-sheen-warm, rgb(235 165 115 / 0.06));
+  --calculator-glass: var(--savings-glass, rgb(14 16 20 / 0.55));
+  --calculator-card: var(--savings-card, rgb(255 255 255 / 0.04));
   --calculator-wash: var(--savings-wash, rgb(255 255 255 / 0.08));
   --calculator-selected: var(--savings-selected, var(--calculator-ink));
   --calculator-on-selected: var(--savings-on-selected, #0b0b0e);
-  --calculator-radius: var(--savings-radius, 1.75rem);
+  --calculator-radius: var(--savings-radius, 1rem);
+  --calculator-gutter: var(--savings-gutter, 0.5rem);
   color: var(--calculator-ink);
   font-family: var(--savings-font, inherit);
 }
 
-.glass {
+.bento {
+  display: grid;
+  gap: var(--calculator-gutter);
+  padding: var(--calculator-gutter);
+  border-radius: calc(var(--calculator-radius) + var(--calculator-gutter));
   background: var(--calculator-glass);
   -webkit-backdrop-filter: blur(28px) saturate(1.2);
   backdrop-filter: blur(28px) saturate(1.2);
-  border: 1px solid var(--calculator-line);
-  border-radius: var(--calculator-radius);
   box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
+}
+
+.card {
+  border-radius: var(--calculator-radius);
+  border-top: 1px solid var(--calculator-line);
+  border-bottom: 1px solid var(--calculator-line-low);
+  box-shadow: inset 0 1px 0 var(--calculator-inset);
+  background:
+    linear-gradient(
+      135deg,
+      var(--calculator-sheen-cool) 0%,
+      transparent 45%,
+      transparent 72%,
+      var(--calculator-sheen-warm) 100%
+    ),
+    var(--calculator-card);
 }
