@@ -6,7 +6,7 @@ import heroStyles from "./hero_section.module.css";
 import styles from "./savings_calculator.module.css";
 
 const Badge = ({ children }: { children: ReactNode }) => (
-  <li className="flex min-h-[calc(2*(var(--calculator-radius)_+_var(--calculator-gutter)))] items-center justify-center rounded-[calc(var(--calculator-radius)_+_var(--calculator-gutter))] border border-white/25 bg-white/10 px-(--calculator-gutter) text-center text-[13px] leading-snug text-white tabular-nums backdrop-blur-md @xs:text-[15px] @sm:text-lg">
+  <li className="flex min-h-[calc(2*(var(--calculator-radius)_+_var(--calculator-gutter)))] items-center justify-center rounded-[calc(var(--calculator-radius)_+_var(--calculator-gutter))] border border-white/25 bg-white/10 px-(--calculator-gutter) text-center text-[13px] leading-snug font-light text-white tabular-nums backdrop-blur-md @xs:text-[15px] @sm:text-lg">
     {children}
   </li>
 );
