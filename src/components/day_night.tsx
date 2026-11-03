@@ -5,10 +5,12 @@ export const DayNight = ({
   day,
   night,
   preload = false,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
 }: {
   day: string;
   night: string;
   preload?: boolean;
+  sizes?: string;
 }) => (
   <>
     <Image
@@ -17,7 +19,7 @@ export const DayNight = ({
       fill
       preload={preload}
       quality={100}
-      sizes="(min-width: 1024px) 50vw, 100vw"
+      sizes={sizes}
       className="object-cover"
     />
     <Image
@@ -25,7 +27,7 @@ export const DayNight = ({
       alt=""
       fill
       quality={100}
-      sizes="(min-width: 1024px) 50vw, 100vw"
+      sizes={sizes}
       className={`${styles.night} object-cover will-change-[opacity]`}
     />
   </>
