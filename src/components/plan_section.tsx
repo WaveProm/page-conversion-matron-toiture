@@ -32,7 +32,7 @@ export const PlanSection = () => (
   <SectionLayout
     video={<DayNight day="/attic-day.png" night="/attic-night.png" />}
   >
-    <div className={styles.root}>
+    <div id="plan-serenite" className={styles.root}>
       <h2 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
         Votre plan sérénité
       </h2>
