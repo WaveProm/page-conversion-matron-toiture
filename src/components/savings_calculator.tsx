@@ -6,9 +6,9 @@ import { displayedPercentOf } from "@/components/savings_share";
 import { useVisitorCanton } from "@/components/use_visitor_canton";
 import { formatChf } from "@/lib/savings/format";
 import {
+  enteredAmountOf,
   type People,
   peopleChoices,
-  positiveAmountOf,
   savingsOf,
 } from "@/lib/savings/savings";
 import styles from "./savings_calculator.module.css";
@@ -40,18 +40,26 @@ const PercentCard = ({
     </div>
   );
 
+const minimumIncome = 20000;
+const minimumBudget = 70000;
+
 const AmountField = ({
+  minimum,
   step,
   value,
+  error,
   onChange,
   children,
 }: {
+  minimum: number;
   step: number;
   value: string;
+  error: string | null;
   onChange: (value: string) => void;
   children: ReactNode;
 }) => {
   const fieldId = useId();
+  const errorId = `${fieldId}-error`;
   return (
     <div className="min-w-0">
       <label htmlFor={fieldId} className="block text-xs">
@@ -67,14 +75,25 @@ const AmountField = ({
         <input
           id={fieldId}
           type="number"
-          min={0}
+          min={minimum}
           step={step}
           inputMode="numeric"
           value={value}
+          aria-invalid={error !== null}
+          aria-describedby={error === null ? undefined : errorId}
           onChange={(event) => onChange(event.target.value)}
           className="w-full min-w-0 bg-transparent text-base font-light tabular-nums outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
       </div>
+      {error !== null && (
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1.5 text-xs text-(--calculator-loss)"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 };
@@ -97,8 +116,8 @@ export const SavingsCalculator = ({
   const [typedBudget, setTypedBudget] = useState(String(defaultBudget));
   const [people, setPeople] = useState(defaultPeople);
   const { canton, chooseCanton } = useVisitorCanton();
-  const income = positiveAmountOf(typedIncome);
-  const budget = positiveAmountOf(typedBudget);
+  const income = enteredAmountOf(typedIncome, minimumIncome);
+  const budget = enteredAmountOf(typedBudget, minimumBudget);
   const result =
     income === null || budget === null
       ? null
@@ -118,21 +137,33 @@ export const SavingsCalculator = ({
   return (
     <section className={`${styles.root} @container/calculator`}>
       <h1 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
-        Calculez vos économies
+        Une Porsche 911 en déduction fiscale
       </h1>
       <div className={styles.bento}>
         <div className={`${styles.card} flex flex-col gap-3 p-4`}>
           <div className="grid gap-3 @md/calculator:grid-cols-2">
             <AmountField
+              minimum={minimumIncome}
               step={100}
               value={typedIncome}
+              error={
+                income === null
+                  ? "Indiquez un revenu d'au moins CHF 20'000."
+                  : null
+              }
               onChange={setTypedIncome}
             >
               Revenu annuel de votre foyer
             </AmountField>
             <AmountField
+              minimum={minimumBudget}
               step={1000}
               value={typedBudget}
+              error={
+                budget === null
+                  ? "Indiquez un budget d'au moins CHF 70'000."
+                  : null
+              }
               onChange={setTypedBudget}
             >
               Votre budget
@@ -173,8 +204,11 @@ export const SavingsCalculator = ({
           </fieldset>
         </div>
 
-        <div aria-live="polite" className="grid gap-(--calculator-gutter)">
-          {result ? (
+        <div
+          aria-live="polite"
+          className="grid gap-(--calculator-gutter) empty:absolute"
+        >
+          {result && (
             <>
               <div className="grid gap-(--calculator-gutter) empty:hidden @lg/calculator:grid-cols-2">
                 <PercentCard
@@ -258,10 +292,6 @@ export const SavingsCalculator = ({
                 déduction disparaît.
               </p>
             </>
-          ) : (
-            <p className={`${styles.card} p-4 text-sm`}>
-              Indiquez votre revenu et votre budget pour obtenir votre résultat.
-            </p>
           )}
         </div>
       </div>
