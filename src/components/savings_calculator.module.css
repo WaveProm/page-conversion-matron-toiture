@@ -1,5 +1,6 @@
 .root {
   --calculator-ink: var(--savings-ink, #1d1d1f);
+  --calculator-muted: var(--savings-muted, rgb(29 29 31 / 0.62));
   --calculator-shadow: var(--savings-shadow, rgb(0 0 0 / 0.12));
   --calculator-radius: var(--savings-radius, 1.25rem);
   --calculator-gutter: var(--savings-gutter, 0.5rem);
@@ -8,7 +9,6 @@
 }
 
 .bento {
-  --calculator-muted: var(--savings-muted, rgb(29 29 31 / 0.62));
   --calculator-gain: var(--savings-gain, #178846);
   --calculator-gain-bright: var(--savings-gain-bright, #008935);
   --calculator-loss: var(--savings-loss, #ec1100);
