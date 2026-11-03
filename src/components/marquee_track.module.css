@@ -1,0 +1,9 @@
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.track {
+  animation: marquee 40s linear infinite;
+}

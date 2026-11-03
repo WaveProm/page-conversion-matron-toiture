@@ -1,5 +1,5 @@
 import Image from "next/image";
-import styles from "./logo_ribbon.module.css";
+import { MarqueeTrack } from "@/components/marquee_track";
 
 const partnerLogos = [
   { src: "/velux-logo-juste.png", width: 800, height: 200 },
@@ -10,24 +10,20 @@ const partnerLogos = [
   { src: "/gutex-logo.svg", width: 2183, height: 638 },
 ];
 
-const passes = [0, 1, 2];
-
 export const LogoRibbon = () => (
-  <div aria-hidden="true" className={`${styles.ribbon} overflow-hidden`}>
-    <div className={`${styles.track} flex w-max will-change-transform`}>
-      {passes.flatMap((pass) =>
-        partnerLogos.map((logo) => (
-          <Image
-            key={`${pass}-${logo.src}`}
-            src={logo.src}
-            alt=""
-            width={logo.width}
-            height={logo.height}
-            quality={100}
-            className="mx-12 h-10 w-auto shrink-0 object-contain brightness-0 invert md:h-12"
-          />
-        )),
-      )}
-    </div>
+  <div className="overflow-x-hidden py-6 [--marquee-gap:2rem] [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)] lg:py-8 lg:[--marquee-gap:3rem]">
+    <MarqueeTrack>
+      {partnerLogos.map((logo) => (
+        <Image
+          key={logo.src}
+          src={logo.src}
+          alt=""
+          width={logo.width}
+          height={logo.height}
+          quality={100}
+          className="h-14 w-auto shrink-0 object-contain brightness-0 invert"
+        />
+      ))}
+    </MarqueeTrack>
   </div>
 );

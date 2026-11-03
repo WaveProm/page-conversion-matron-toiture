@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./savings_calculator.module.css";
 
-const CheckmarkCircle = () => (
+export const CheckmarkCircle = () => (
   <svg
     aria-hidden="true"
     viewBox="0 0 2040 2040"
