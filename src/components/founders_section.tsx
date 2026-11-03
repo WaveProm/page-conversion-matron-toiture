@@ -9,19 +9,28 @@ export const FoundersSection = () => (
       <h2 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
         Matron Construction, par les fondateurs de Mister renov'
       </h2>
-      <div className="space-y-3 text-[15px] leading-snug sm:text-lg">
-        <p>
-          À 18 ans, après un an chez son oncle couvreur, Dyon Matron se lance
-          seul : il répare des fuites et nettoie des toits. Ses clients le
-          recommandent, et avec son frère Ryan, les chantiers grandissent : plus
-          de 200 en plus de 10 ans, de la charpente aux tuiles.
-        </p>
-        <p>
-          Avec Matron Construction, ils transforment votre toiture en un seul
-          mandat, et restent votre seul interlocuteur du premier rendez-vous à
-          la fin du chantier.
-        </p>
-      </div>
+      <ol className="space-y-4">
+        <li>
+          <h3 className="text-xl font-medium tracking-tight sm:text-[1.375rem]">
+            À 18 ans
+          </h3>
+          <p className="mt-1 text-[15px] leading-snug text-(--calculator-muted)">
+            Formé chez son oncle couvreur, Dyon Matron se lance seul en réparant
+            des fuites.
+          </p>
+        </li>
+        <li>
+          <h3 className="text-xl font-medium tracking-tight sm:text-[1.375rem]">
+            10 ans et 200 clients plus tard
+          </h3>
+          <p className="mt-1 text-[15px] leading-snug text-(--calculator-muted)">
+            Avec son frère Ryan, il fonde Matron Construction pour prendre moins
+            de chantiers et donner plus de temps à chacun : ils vous
+            accompagnent eux-mêmes dans votre projet, du premier rendez-vous à
+            la fin du chantier.
+          </p>
+        </li>
+      </ol>
     </div>
     <FoundersPortraits />
   </section>
