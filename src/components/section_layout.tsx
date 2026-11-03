@@ -12,7 +12,7 @@ export const SectionLayout = ({
       <div className="relative aspect-video overflow-hidden lg:aspect-auto">
         {video}
       </div>
-      <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 lg:mx-0 lg:max-w-none lg:py-0 lg:pr-[11%] lg:pl-[16%]">
+      <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6 lg:mx-0 lg:max-w-none lg:self-center lg:py-0 lg:pr-[11%] lg:pl-[16%]">
         {children}
       </div>
     </div>

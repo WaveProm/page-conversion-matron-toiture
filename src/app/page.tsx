@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { BackgroundVideo } from "@/components/background_video";
+import { FoundersSection } from "@/components/founders_section";
 import { MatronConstructionCalculator } from "@/components/matron_construction_calculator";
 import { PlanSection } from "@/components/plan_section";
 import { PriceSection } from "@/components/price_section";
@@ -21,6 +22,7 @@ const HomePage = () => (
       <SectionLayout video={<BackgroundVideo />}>
         <MatronConstructionCalculator />
       </SectionLayout>
+      <FoundersSection />
       <PriceSection />
       <PlanSection />
     </main>
