@@ -1,25 +1,31 @@
 import {
   CURVE_VIEW_BOX,
-  indexLinePoints,
-  indexTicks,
+  type PriceColumn,
+  priceCurve,
   yearTicks,
 } from "@/lib/house_prices/curve_geometry";
+import { formatGrouped } from "@/lib/savings/format";
 
-const chartLabel = "Prix des maisons en Région lémanique, indice 100 en 2000";
+export const PriceCurve = ({
+  column,
+  label,
+  lineClassName,
+}: {
+  column: PriceColumn;
+  label: string;
+  lineClassName: string;
+}) => {
+  const { points, milestones } = priceCurve(column);
 
-export const PriceCurve = () => (
-  <>
-    <p className="mt-6 text-[15px] font-light text-balance sm:mt-8 sm:text-lg">
-      {chartLabel}
-    </p>
+  return (
     <svg
       role="img"
-      aria-label={chartLabel}
-      className="mt-3 mb-6 block h-36 w-[calc(100%-2.25rem)] overflow-visible fill-(--calculator-muted) text-xs font-light tracking-tight sm:h-40"
+      aria-label={label}
+      className="mt-6 mb-6 block h-36 w-[calc(100%-3rem)] overflow-visible fill-(--calculator-muted) text-xs font-light tracking-tight sm:mt-8 sm:h-40"
     >
       <g strokeDasharray="6 5" className="stroke-(--calculator-line)">
-        {indexTicks.map(({ value, y }) => (
-          <line key={value} x1="0" x2="100%" y1={y} y2={y} />
+        {milestones.map(({ price, y }) => (
+          <line key={price} x1="0" x2="100%" y1={y} y2={y} />
         ))}
       </g>
       <svg
@@ -31,16 +37,16 @@ export const PriceCurve = () => (
         overflow="visible"
       >
         <polyline
-          points={indexLinePoints}
+          points={points}
           vectorEffect="non-scaling-stroke"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="fill-none stroke-(--calculator-ink) stroke-[1.5px]"
+          className={`fill-none stroke-[1.5px] ${lineClassName}`}
         />
       </svg>
-      {indexTicks.map(({ value, y }) => (
-        <text key={value} x="100%" y={y} dx="10" dy="0.35em">
-          {value}
+      {milestones.map(({ price, y }) => (
+        <text key={price} x="100%" y={y} dx="10" dy="0.35em">
+          {formatGrouped(price)}
         </text>
       ))}
       {yearTicks.map(({ year, x, anchor, isKeptWhenNarrow }) => (
@@ -56,5 +62,5 @@ export const PriceCurve = () => (
         </text>
       ))}
     </svg>
-  </>
-);
+  );
+};

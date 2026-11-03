@@ -1,38 +1,24 @@
 import yearlyPrices from "./yearly_prices.json" with { type: "json" };
 
-const INDEX_INTERVALS = 5;
+export type PriceColumn = "geneve_chf_m2" | "vaud_chf_m2";
+
 const YEAR_INTERVALS = 5;
-const ROUND_MULTIPLIERS = [1, 2, 2.5, 5, 10];
+const MILESTONE_STEPS = [2500, 5000, 7500, 10000];
 
 const years = yearlyPrices.map((row) => row.year);
 const firstYear = Math.min(...years);
 const lastYear = Math.max(...years);
-const indexValues = yearlyPrices.map(
-  (row) => row.region_lemanique_index_q1_2000_100,
-);
-const lowestValue = Math.min(...indexValues);
-const highestValue = Math.max(...indexValues);
-
-const roundStepAbove = (step: number) => {
-  const magnitude = 10 ** Math.floor(Math.log10(step));
-  const multiplier = Math.min(
-    ...ROUND_MULTIPLIERS.filter((round) => round * magnitude >= step),
-  );
-  return multiplier * magnitude;
-};
-
-const indexStep = roundStepAbove(
-  (highestValue - lowestValue) / INDEX_INTERVALS,
-);
-const lowestTick = Math.floor(lowestValue / indexStep) * indexStep;
-const highestTick = Math.ceil(highestValue / indexStep) * indexStep;
 const yearStep = Math.round((lastYear - firstYear) / YEAR_INTERVALS);
+const latestPrices = yearlyPrices.reduce((latest, row) =>
+  row.year > latest.year ? row : latest,
+);
 
 const xOf = (year: number) =>
   ((year - firstYear) / (lastYear - firstYear)) * 100;
 
-const yOf = (value: number) =>
-  ((highestTick - value) / (highestTick - lowestTick)) * 100;
+const milestoneStepOf = (highestPrice: number) =>
+  MILESTONE_STEPS.find((step) => step * 2 >= highestPrice) ??
+  Math.ceil(highestPrice / 20000) * 10000;
 
 const hasDateOnAxis = (year: number) =>
   year === lastYear ||
@@ -46,11 +32,6 @@ const dateAnchorOf = (year: number): "start" | "middle" | "end" => {
 
 export const CURVE_VIEW_BOX = "0 0 100 100";
 
-export const indexTicks = Array.from(
-  { length: Math.round((highestTick - lowestTick) / indexStep) + 1 },
-  (_, position) => lowestTick + position * indexStep,
-).map((value) => ({ value, y: `${yOf(value).toFixed(2)}%` }));
-
 export const yearTicks = years.filter(hasDateOnAxis).map((year, position) => ({
   year,
   x: `${xOf(year).toFixed(2)}%`,
@@ -58,9 +39,23 @@ export const yearTicks = years.filter(hasDateOnAxis).map((year, position) => ({
   isKeptWhenNarrow: position % 2 === 0 || year === lastYear,
 }));
 
-export const indexLinePoints = yearlyPrices
-  .map(
-    (row) =>
-      `${xOf(row.year).toFixed(2)},${yOf(row.region_lemanique_index_q1_2000_100).toFixed(2)}`,
-  )
-  .join(" ");
+export const latestPriceOf = (column: PriceColumn) => latestPrices[column];
+
+export const priceCurve = (column: PriceColumn) => {
+  const step = milestoneStepOf(
+    Math.max(...yearlyPrices.map((row) => row[column])),
+  );
+  const yOf = (price: number) => (1 - price / (2 * step)) * 100;
+
+  return {
+    points: yearlyPrices
+      .map(
+        (row) => `${xOf(row.year).toFixed(2)},${yOf(row[column]).toFixed(2)}`,
+      )
+      .join(" "),
+    milestones: [0, step, 2 * step].map((price) => ({
+      price,
+      y: `${yOf(price).toFixed(2)}%`,
+    })),
+  };
+};

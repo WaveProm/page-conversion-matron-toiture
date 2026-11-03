@@ -1,7 +1,9 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
+import { ChoiceButton } from "@/components/choice_button";
 import { displayedPercentOf } from "@/components/savings_share";
+import { useVisitorCanton } from "@/components/use_visitor_canton";
 import { formatChf } from "@/lib/savings/format";
 import {
   type People,
@@ -9,8 +11,6 @@ import {
   positiveAmountOf,
   savingsOf,
 } from "@/lib/savings/savings";
-import { askVisitorCanton } from "@/lib/savings/visitor_canton";
-import type { Canton } from "@/lib/savings/works";
 import styles from "./savings_calculator.module.css";
 
 export type SavingsCalculatorProps = {
@@ -21,25 +21,6 @@ export type SavingsCalculatorProps = {
   defaultIncome: number;
   defaultPeople: People;
 };
-
-const ChoiceButton = ({
-  isSelected,
-  onSelect,
-  children,
-}: {
-  isSelected: boolean;
-  onSelect: () => void;
-  children: ReactNode;
-}) => (
-  <button
-    type="button"
-    aria-pressed={isSelected}
-    onClick={onSelect}
-    className="min-h-10 min-w-0 cursor-pointer rounded-xl border border-(--calculator-line-low) bg-(--calculator-wash) px-2 text-[13px] tabular-nums hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) aria-pressed:border-(--calculator-selected) aria-pressed:bg-(--calculator-selected) aria-pressed:text-(--calculator-on-selected)"
-  >
-    {children}
-  </button>
-);
 
 const PercentCard = ({
   percent,
@@ -115,14 +96,7 @@ export const SavingsCalculator = ({
   const [typedIncome, setTypedIncome] = useState(String(defaultIncome));
   const [typedBudget, setTypedBudget] = useState(String(defaultBudget));
   const [people, setPeople] = useState(defaultPeople);
-  const [clickedCanton, setClickedCanton] = useState<Canton | null>(null);
-  const [answeredCanton, setAnsweredCanton] = useState<Canton | null>(null);
-
-  useEffect(() => {
-    void askVisitorCanton().then(setAnsweredCanton);
-  }, []);
-
-  const canton: Canton = clickedCanton ?? answeredCanton ?? "VD";
+  const { canton, chooseCanton } = useVisitorCanton();
   const income = positiveAmountOf(typedIncome);
   const budget = positiveAmountOf(typedBudget);
   const result =
@@ -185,13 +159,13 @@ export const SavingsCalculator = ({
             <div className="mt-1.5 grid grid-cols-2 gap-1.5">
               <ChoiceButton
                 isSelected={canton === "VD"}
-                onSelect={() => setClickedCanton("VD")}
+                onSelect={() => chooseCanton("VD")}
               >
                 Vaud
               </ChoiceButton>
               <ChoiceButton
                 isSelected={canton === "GE"}
-                onSelect={() => setClickedCanton("GE")}
+                onSelect={() => chooseCanton("GE")}
               >
                 Genève
               </ChoiceButton>
