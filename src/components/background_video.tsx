@@ -16,7 +16,7 @@ export const BackgroundVideo = () => {
     <video
       aria-hidden="true"
       ref={videoRef}
-      src="/background.mp4"
+      src="/wooden-cabin-room.mp4"
       autoPlay
       muted
       loop

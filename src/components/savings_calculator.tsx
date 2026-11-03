@@ -137,7 +137,7 @@ export const SavingsCalculator = ({
   return (
     <section className={`${styles.root} @container/calculator`}>
       <h1 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
-        Une Porsche 911 en déduction fiscale
+        Encaissez 2 ans de déduction fiscale avant 2029
       </h1>
       <div className={styles.bento}>
         <div className={`${styles.card} flex flex-col gap-3 p-4`}>
