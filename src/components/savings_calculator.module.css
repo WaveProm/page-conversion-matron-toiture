@@ -19,7 +19,6 @@
   --calculator-edge: var(--savings-edge, rgb(29 29 31 / 0.1));
   --calculator-frame: var(--savings-frame, #f5f5f7);
   --calculator-card: var(--savings-card, #fff);
-  --calculator-card-shadow: var(--savings-card-shadow, rgb(29 29 31 / 0.05));
   --calculator-wash: var(--savings-wash, rgb(29 29 31 / 0.04));
   --calculator-hover: var(--savings-hover, rgb(29 29 31 / 0.1));
   --calculator-selected: var(--savings-selected, var(--calculator-ink));
@@ -39,7 +38,7 @@
 
 .card {
   border-radius: var(--calculator-radius);
-  border: 1px solid var(--calculator-edge);
+  border-top: 1px solid var(--calculator-line);
+  border-bottom: 1px solid var(--calculator-line-low);
   background: var(--calculator-card);
-  box-shadow: 0 1px 3px var(--calculator-card-shadow);
 }

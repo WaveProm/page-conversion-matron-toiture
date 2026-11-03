@@ -31,18 +31,9 @@ const PlanStep = ({
 export const PlanSection = () => (
   <SectionLayout video={<PlanBackgroundVideo />}>
     <div className={styles.root}>
-      <header className="mb-3 flex items-center justify-between gap-4">
-        <h2 className="text-2xl font-medium tracking-tight sm:text-[1.75rem]">
-          Votre plan sérénité
-        </h2>
-        <Image
-          src="/logo-matron-construction.svg"
-          alt="MATRON CONSTRUCTION"
-          width={124}
-          height={28}
-          className="h-auto w-22 shrink-0 sm:w-31"
-        />
-      </header>
+      <h2 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
+        Votre plan sérénité
+      </h2>
       <ol className={styles.bento}>
         <PlanStep
           symbol="/symbol-pencil-and-ruler-fill.svg"
@@ -56,7 +47,7 @@ export const PlanSection = () => (
         </PlanStep>
         <PlanStep
           symbol="/symbol-folder-fill.svg"
-          title="Votre dossier administratif complètement géré"
+          title="Votre dossier complètement géré"
         >
           Matron gère l'ensemble de votre administratif.
         </PlanStep>
