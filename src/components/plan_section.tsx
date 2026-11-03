@@ -14,14 +14,14 @@ const PlanStep = ({
   children: ReactNode;
 }) => (
   <li
-    className={`${styles.card} grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 p-4 sm:gap-x-4 sm:p-5`}
+    className={`${styles.card} grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 p-5 sm:gap-x-5 sm:p-6`}
   >
-    <Image src={symbol} alt="" width={28} height={28} className="invert" />
+    <Image src={symbol} alt="" width={40} height={40} className="invert" />
     <div className="min-w-0">
-      <h3 className="text-[15px] leading-7 font-medium tracking-tight sm:text-[17px]">
+      <h3 className="text-xl font-medium tracking-tight sm:text-[1.375rem]">
         {title}
       </h3>
-      <p className="text-xs leading-snug min-[375px]:text-[13px] sm:text-sm">
+      <p className="mt-1 text-[15px] leading-snug text-(--calculator-muted)">
         {children}
       </p>
     </div>
