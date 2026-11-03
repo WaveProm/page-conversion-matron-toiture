@@ -1,16 +1,19 @@
 .root {
-  --calculator-ink: var(--savings-ink, #f5f5f7);
-  --calculator-muted: var(--savings-muted, rgb(245 245 247 / 0.6));
-  --calculator-gain: var(--savings-gain, #6ee7a0);
-  --calculator-gain-bright: var(--savings-gain-bright, #c9ffde);
-  --calculator-loss: var(--savings-loss, #ff7a70);
-  --calculator-loss-bright: var(--savings-loss-bright, #ffd3ce);
-  --calculator-line: var(--savings-line, rgb(190 222 232 / 0.18));
-  --calculator-line-low: var(--savings-line-low, rgb(255 255 255 / 0.05));
-  --calculator-card: var(--savings-card, rgb(255 255 255 / 0.03));
-  --calculator-wash: var(--savings-wash, rgb(255 255 255 / 0.08));
+  --calculator-ink: var(--savings-ink, #1d1d1f);
+  --calculator-muted: var(--savings-muted, rgb(29 29 31 / 0.62));
+  --calculator-gain: var(--savings-gain, #178846);
+  --calculator-gain-bright: var(--savings-gain-bright, #008935);
+  --calculator-loss: var(--savings-loss, #ec1100);
+  --calculator-loss-bright: var(--savings-loss-bright, #eb1800);
+  --calculator-line: var(--savings-line, rgb(29 29 31 / 0.16));
+  --calculator-line-low: var(--savings-line-low, rgb(29 29 31 / 0.08));
+  --calculator-frame: var(--savings-frame, #f5f5f7);
+  --calculator-card: var(--savings-card, #fff);
+  --calculator-wash: var(--savings-wash, rgb(29 29 31 / 0.04));
+  --calculator-hover: var(--savings-hover, rgb(29 29 31 / 0.1));
+  --calculator-shadow: var(--savings-shadow, rgb(29 29 31 / 0.14));
   --calculator-selected: var(--savings-selected, var(--calculator-ink));
-  --calculator-on-selected: var(--savings-on-selected, #0b0b0e);
+  --calculator-on-selected: var(--savings-on-selected, #fff);
   --calculator-radius: var(--savings-radius, 1.25rem);
   --calculator-gutter: var(--savings-gutter, 0.5rem);
   color: var(--calculator-ink);
@@ -22,9 +25,10 @@
   gap: var(--calculator-gutter);
   padding: var(--calculator-gutter);
   border-radius: calc(var(--calculator-radius) + var(--calculator-gutter));
+  background: var(--calculator-frame);
   -webkit-backdrop-filter: blur(28px) saturate(1.2);
   backdrop-filter: blur(28px) saturate(1.2);
-  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
+  box-shadow: 0 30px 80px -30px var(--calculator-shadow);
 }
 
 .card {

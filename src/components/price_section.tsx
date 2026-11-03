@@ -40,7 +40,7 @@ export const PriceSection = () => (
         Investissez dans votre surface habitable, augmentez la valeur de votre
         bien.
       </h2>
-      <div className={`${styles.bento} bg-[rgb(14_16_20/0.32)]`}>
+      <div className={styles.bento}>
         <div className={`${styles.card} @container min-w-0 p-5 sm:p-7`}>
           <CantonTabs
             geneve={

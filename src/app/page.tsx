@@ -14,7 +14,7 @@ const HomePage = () => (
         width={165}
         height={37}
         priority
-        className="invert"
+        className="invert drop-shadow-[0_1px_2px_rgb(0_0_0/0.5)] lg:invert-0 lg:drop-shadow-none"
       />
     </header>
     <main>

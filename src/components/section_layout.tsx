@@ -7,7 +7,7 @@ export const SectionLayout = ({
   video: ReactNode;
   children: ReactNode;
 }) => (
-  <section className="bg-neutral-950 lg:flex lg:min-h-svh lg:items-center lg:py-20">
+  <section className="lg:flex lg:min-h-svh lg:items-center lg:py-20">
     <div className="grid w-full lg:grid-cols-2">
       <div className="relative aspect-video overflow-hidden lg:aspect-auto">
         {video}

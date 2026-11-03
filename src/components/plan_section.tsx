@@ -16,7 +16,7 @@ const PlanStep = ({
   <li
     className={`${styles.card} grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 p-4 sm:gap-x-4 sm:p-5`}
   >
-    <Image src={symbol} alt="" width={28} height={28} />
+    <Image src={symbol} alt="" width={28} height={28} className="invert" />
     <div className="min-w-0">
       <h3 className="text-[15px] leading-7 font-medium tracking-tight sm:text-[17px]">
         {title}
@@ -40,10 +40,10 @@ export const PlanSection = () => (
           alt="MATRON CONSTRUCTION"
           width={124}
           height={28}
-          className="h-auto w-22 shrink-0 invert sm:w-31"
+          className="h-auto w-22 shrink-0 sm:w-31"
         />
       </header>
-      <ol className={`${styles.bento} bg-[rgb(14_16_20/0.32)] text-white`}>
+      <ol className={styles.bento}>
         <PlanStep
           symbol="/symbol-pencil-and-ruler-fill.svg"
           title="Votre visite technique offerte"
