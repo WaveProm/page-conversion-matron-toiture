@@ -35,20 +35,18 @@ export const PlanBackgroundVideo = () => {
   }, []);
 
   return (
-    <div aria-hidden="true" className="absolute inset-0 bg-neutral-950">
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-        disableRemotePlayback
-        tabIndex={-1}
-        className="h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 bg-black/45" />
-    </div>
+    <video
+      aria-hidden="true"
+      ref={videoRef}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      disableRemotePlayback
+      tabIndex={-1}
+      className="absolute inset-0 h-full w-full bg-neutral-950 object-cover"
+    />
   );
 };
