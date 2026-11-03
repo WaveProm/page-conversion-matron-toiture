@@ -47,12 +47,13 @@ export const priceCurve = (column: PriceColumn) => {
   );
   const yOf = (price: number) => (1 - price / (2 * step)) * 100;
 
+  const points = yearlyPrices
+    .map((row) => `${xOf(row.year).toFixed(2)},${yOf(row[column]).toFixed(2)}`)
+    .join(" ");
+
   return {
-    points: yearlyPrices
-      .map(
-        (row) => `${xOf(row.year).toFixed(2)},${yOf(row[column]).toFixed(2)}`,
-      )
-      .join(" "),
+    points,
+    area: `${points} ${xOf(lastYear).toFixed(2)},100 ${xOf(firstYear).toFixed(2)},100`,
     milestones: [0, step, 2 * step].map((price) => ({
       price,
       y: `${yOf(price).toFixed(2)}%`,

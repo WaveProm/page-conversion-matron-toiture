@@ -12,11 +12,9 @@ import styles from "./savings_calculator.module.css";
 const CantonPrice = ({
   column,
   label,
-  lineClassName,
 }: {
   column: PriceColumn;
   label: string;
-  lineClassName: string;
 }) => (
   <>
     <p className="mt-6 text-[15px] font-light sm:mt-7 sm:text-lg">{label}</p>
@@ -29,7 +27,7 @@ const CantonPrice = ({
         CHF
       </span>
     </p>
-    <PriceCurve column={column} label={label} lineClassName={lineClassName} />
+    <PriceCurve column={column} label={label} />
   </>
 );
 
@@ -47,14 +45,12 @@ export const PriceSection = () => (
               <CantonPrice
                 column="geneve_chf_m2"
                 label="Prix moyen au m² d'une maison à Genève"
-                lineClassName="stroke-[#ffd100]"
               />
             }
             vaud={
               <CantonPrice
                 column="vaud_chf_m2"
                 label="Prix moyen au m² d'une maison à Vaud"
-                lineClassName="stroke-[#16a74e]"
               />
             }
           />
