@@ -18,7 +18,7 @@ export const CallToAction = ({
 );
 
 export const CallToActions = ({ children }: { children: ReactNode }) => (
-  <div className="grid gap-1.5 sm:grid-cols-[minmax(0,1fr)_auto]">
+  <div className="grid gap-(--calculator-gutter) sm:grid-cols-[minmax(0,1fr)_auto]">
     {children}
   </div>
 );
