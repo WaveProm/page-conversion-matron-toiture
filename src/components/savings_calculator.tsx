@@ -9,12 +9,36 @@ import { formatChf } from "@/lib/savings/format";
 import type { SavingsOffer } from "@/lib/savings/matron_construction_offer";
 import {
   enteredAmountOf,
+  type People,
   peopleChoices,
   savingsOf,
 } from "@/lib/savings/savings";
+import { defaultCanton } from "@/lib/savings/visitor_canton";
+import type { Canton } from "@/lib/savings/works";
 import styles from "./savings_calculator.module.css";
 
 export type SavingsCalculatorProps = SavingsOffer;
+
+type SavingsEntries = {
+  typedIncome: string;
+  typedBudget: string;
+  people: People;
+  canton: Canton;
+};
+
+type SavingsIntents = {
+  typeIncome: (typed: string) => void;
+  typeBudget: (typed: string) => void;
+  choosePeople: (people: People) => void;
+  chooseCanton: (canton: Canton) => void;
+};
+
+const ignoredIntents: SavingsIntents = {
+  typeIncome: () => {},
+  typeBudget: () => {},
+  choosePeople: () => {},
+  chooseCanton: () => {},
+};
 
 const PercentCard = ({
   percent,
@@ -92,20 +116,17 @@ const AmountField = ({
   );
 };
 
-export const SavingsCalculator = ({
-  defaultBudget,
-  deductibleShare,
-  subsidisedSurface,
-  invoiceYears,
-  defaultIncome,
-  defaultPeople,
-}: SavingsCalculatorProps) => {
-  const [typedIncome, setTypedIncome] = useState(String(defaultIncome));
-  const [typedBudget, setTypedBudget] = useState(String(defaultBudget));
-  const [people, setPeople] = useState(defaultPeople);
-  const { canton, chooseCanton } = useVisitorCanton();
-  const income = enteredAmountOf(typedIncome, minimumIncome);
-  const budget = enteredAmountOf(typedBudget, minimumBudget);
+const SavingsBento = ({
+  offer,
+  entries,
+  intents,
+}: {
+  offer: SavingsOffer;
+  entries: SavingsEntries;
+  intents: SavingsIntents;
+}) => {
+  const income = enteredAmountOf(entries.typedIncome, minimumIncome);
+  const budget = enteredAmountOf(entries.typedBudget, minimumBudget);
   const result =
     income === null || budget === null
       ? null
@@ -113,137 +134,172 @@ export const SavingsCalculator = ({
           budget,
           savings: savingsOf({
             budget,
-            deductibleShare,
-            subsidisedSurface,
-            invoiceYears,
-            canton,
+            deductibleShare: offer.deductibleShare,
+            subsidisedSurface: offer.subsidisedSurface,
+            invoiceYears: offer.invoiceYears,
+            canton: entries.canton,
             income,
-            people,
+            people: entries.people,
           }),
         };
+
+  return (
+    <div className={styles.bento}>
+      <div className={`${styles.card} flex flex-col gap-3 p-4`}>
+        <div className="grid gap-3 @md/calculator:grid-cols-2">
+          <AmountField
+            minimum={minimumIncome}
+            step={100}
+            value={entries.typedIncome}
+            error={
+              income === null
+                ? "Indiquez un revenu d'au moins CHF 20'000."
+                : null
+            }
+            onChange={intents.typeIncome}
+          >
+            Revenu annuel de votre foyer
+          </AmountField>
+          <AmountField
+            minimum={minimumBudget}
+            step={1000}
+            value={entries.typedBudget}
+            error={
+              budget === null
+                ? "Indiquez un budget d'au moins CHF 70'000."
+                : null
+            }
+            onChange={intents.typeBudget}
+          >
+            Votre budget
+          </AmountField>
+        </div>
+
+        <fieldset className="min-w-0">
+          <legend className="text-xs">Personnes dans votre foyer</legend>
+          <div className="mt-1.5 grid grid-cols-5 gap-1.5">
+            {peopleChoices.map((choice) => (
+              <ChoiceButton
+                key={choice}
+                isSelected={choice === entries.people}
+                onSelect={() => intents.choosePeople(choice)}
+              >
+                {choice}
+              </ChoiceButton>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="min-w-0">
+          <legend className="text-xs">Votre canton de résidence</legend>
+          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+            <ChoiceButton
+              isSelected={entries.canton === "VD"}
+              onSelect={() => intents.chooseCanton("VD")}
+            >
+              Vaud
+            </ChoiceButton>
+            <ChoiceButton
+              isSelected={entries.canton === "GE"}
+              onSelect={() => intents.chooseCanton("GE")}
+            >
+              Genève
+            </ChoiceButton>
+          </div>
+        </fieldset>
+      </div>
+
+      <div
+        aria-live="polite"
+        className="grid gap-(--calculator-gutter) empty:absolute"
+      >
+        {result && (
+          <>
+            <div className="grid gap-(--calculator-gutter) empty:hidden @lg/calculator:grid-cols-2">
+              <PercentCard
+                percent={displayedPercentOf(
+                  result.savings.beforeDeadline,
+                  result.savings.invoiceYearsTax,
+                )}
+              >
+                Votre impôt sur le revenu de 2027 et 2028 baisse de
+              </PercentCard>
+              <PercentCard
+                percent={displayedPercentOf(
+                  result.savings.beforeDeadline,
+                  result.budget,
+                )}
+              >
+                Votre économie cash sur votre budget
+              </PercentCard>
+            </div>
+            <div className="grid gap-(--calculator-gutter) @lg/calculator:grid-cols-2">
+              <DeadlineCard tone="gain" title="Avant le 1er janvier 2029">
+                <DeadlineAmount label="Économies cash : jusqu'à">
+                  {formatChf(result.savings.beforeDeadline)}
+                </DeadlineAmount>
+                <DeadlineAmount label="Défiscalisable : jusqu'à">
+                  {formatChf(result.savings.deductibleCost)}
+                </DeadlineAmount>
+              </DeadlineCard>
+
+              <DeadlineCard tone="loss" title="Après le 1er janvier 2029">
+                <DeadlineAmount label="Économies cash :">
+                  {formatChf(result.savings.afterDeadline)}
+                </DeadlineAmount>
+                <DeadlineAmount label="Défiscalisable :">CHF 0</DeadlineAmount>
+              </DeadlineCard>
+            </div>
+
+            <p
+              className={`${styles.card} p-4 text-[13px] leading-relaxed text-(--calculator-loss)`}
+            >
+              2027 est votre dernière année pour étaler votre déduction sur
+              deux ans. En 2028, il ne vous reste qu'un an. En 2029, votre
+              déduction disparaît.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export const SavingsCalculator = (offer: SavingsCalculatorProps) => {
+  const defaultEntries: SavingsEntries = {
+    typedIncome: String(offer.defaultIncome),
+    typedBudget: String(offer.defaultBudget),
+    people: offer.defaultPeople,
+    canton: defaultCanton,
+  };
+  const [typedIncome, setTypedIncome] = useState(defaultEntries.typedIncome);
+  const [typedBudget, setTypedBudget] = useState(defaultEntries.typedBudget);
+  const [people, setPeople] = useState(defaultEntries.people);
+  const { canton, chooseCanton } = useVisitorCanton();
 
   return (
     <section className={`${styles.root} @container/calculator`}>
       <h2 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
         Encaissez 2 ans de déduction fiscale avant 2029
       </h2>
-      <div className={styles.bento}>
-        <div className={`${styles.card} flex flex-col gap-3 p-4`}>
-          <div className="grid gap-3 @md/calculator:grid-cols-2">
-            <AmountField
-              minimum={minimumIncome}
-              step={100}
-              value={typedIncome}
-              error={
-                income === null
-                  ? "Indiquez un revenu d'au moins CHF 20'000."
-                  : null
-              }
-              onChange={setTypedIncome}
-            >
-              Revenu annuel de votre foyer
-            </AmountField>
-            <AmountField
-              minimum={minimumBudget}
-              step={1000}
-              value={typedBudget}
-              error={
-                budget === null
-                  ? "Indiquez un budget d'au moins CHF 70'000."
-                  : null
-              }
-              onChange={setTypedBudget}
-            >
-              Votre budget
-            </AmountField>
-          </div>
-
-          <fieldset className="min-w-0">
-            <legend className="text-xs">Personnes dans votre foyer</legend>
-            <div className="mt-1.5 grid grid-cols-5 gap-1.5">
-              {peopleChoices.map((choice) => (
-                <ChoiceButton
-                  key={choice}
-                  isSelected={choice === people}
-                  onSelect={() => setPeople(choice)}
-                >
-                  {choice}
-                </ChoiceButton>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="min-w-0">
-            <legend className="text-xs">Votre canton de résidence</legend>
-            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-              <ChoiceButton
-                isSelected={canton === "VD"}
-                onSelect={() => chooseCanton("VD")}
-              >
-                Vaud
-              </ChoiceButton>
-              <ChoiceButton
-                isSelected={canton === "GE"}
-                onSelect={() => chooseCanton("GE")}
-              >
-                Genève
-              </ChoiceButton>
-            </div>
-          </fieldset>
+      <div className="grid items-start *:col-start-1 *:row-start-1">
+        <div className="invisible">
+          <SavingsBento
+            offer={offer}
+            entries={defaultEntries}
+            intents={ignoredIntents}
+          />
         </div>
-
-        <div
-          aria-live="polite"
-          className="grid gap-(--calculator-gutter) empty:absolute"
-        >
-          {result && (
-            <>
-              <div className="grid gap-(--calculator-gutter) empty:hidden @lg/calculator:grid-cols-2">
-                <PercentCard
-                  percent={displayedPercentOf(
-                    result.savings.beforeDeadline,
-                    result.savings.invoiceYearsTax,
-                  )}
-                >
-                  Votre impôt sur le revenu de 2027 et 2028 baisse de
-                </PercentCard>
-                <PercentCard
-                  percent={displayedPercentOf(
-                    result.savings.beforeDeadline,
-                    result.budget,
-                  )}
-                >
-                  Votre économie cash sur votre budget
-                </PercentCard>
-              </div>
-              <div className="grid gap-(--calculator-gutter) @lg/calculator:grid-cols-2">
-                <DeadlineCard tone="gain" title="Avant le 1er janvier 2029">
-                  <DeadlineAmount label="Économies cash : jusqu'à">
-                    {formatChf(result.savings.beforeDeadline)}
-                  </DeadlineAmount>
-                  <DeadlineAmount label="Défiscalisable : jusqu'à">
-                    {formatChf(result.savings.deductibleCost)}
-                  </DeadlineAmount>
-                </DeadlineCard>
-
-                <DeadlineCard tone="loss" title="Après le 1er janvier 2029">
-                  <DeadlineAmount label="Économies cash :">
-                    {formatChf(result.savings.afterDeadline)}
-                  </DeadlineAmount>
-                  <DeadlineAmount label="Défiscalisable :">CHF 0</DeadlineAmount>
-                </DeadlineCard>
-              </div>
-
-              <p
-                className={`${styles.card} p-4 text-[13px] leading-relaxed text-(--calculator-loss)`}
-              >
-                2027 est votre dernière année pour étaler votre déduction sur
-                deux ans. En 2028, il ne vous reste qu'un an. En 2029, votre
-                déduction disparaît.
-              </p>
-            </>
-          )}
-        </div>
+        <SavingsBento
+          offer={offer}
+          entries={{ typedIncome, typedBudget, people, canton }}
+          intents={{
+            typeIncome: setTypedIncome,
+            typeBudget: setTypedBudget,
+            choosePeople: setPeople,
+            chooseCanton,
+          }}
+        />
       </div>
     </section>
   );
