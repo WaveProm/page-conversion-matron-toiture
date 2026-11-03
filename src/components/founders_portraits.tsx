@@ -16,10 +16,10 @@ const FounderPortrait = ({
       width={2048}
       height={2048}
       quality={100}
-      sizes="(min-width: 1440px) 684px, (min-width: 768px) 50vw, 100vw"
+      sizes="(min-width: 1440px) 684px, 50vw"
       className="h-auto w-full"
     />
-    <figcaption className="mt-3 px-4 text-[15px] leading-snug sm:px-0 sm:text-lg">
+    <figcaption className="mt-3 text-[15px] leading-snug sm:text-lg">
       <p className="font-medium">{name}</p>
       <p className="text-(--calculator-muted)">{jobTitle}</p>
     </figcaption>
@@ -27,7 +27,7 @@ const FounderPortrait = ({
 );
 
 export const FoundersPortraits = () => (
-  <div className="grid gap-x-6 gap-y-10 md:grid-cols-2">
+  <div className="grid grid-cols-2 gap-x-4 px-4 sm:gap-x-6 sm:px-0">
     <FounderPortrait
       src="/dyon-matron-matron-construction.png"
       name="Dyon Matron"
