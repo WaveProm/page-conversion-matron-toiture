@@ -16,7 +16,7 @@ const PlanStep = ({
   <li
     className={`${styles.card} grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 p-5 sm:gap-x-5 sm:p-6`}
   >
-    <Image src={symbol} alt="" width={40} height={40} className="invert" />
+    <Image src={symbol} alt="" width={40} height={40} />
     <div className="min-w-0">
       <h3 className="text-xl font-medium tracking-tight sm:text-[1.375rem]">
         {title}
