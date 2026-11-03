@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import {
   CallToAction,
   CallToActionDetail,
@@ -9,13 +10,19 @@ import { DayNight } from "@/components/day_night";
 import heroStyles from "./hero_section.module.css";
 import styles from "./savings_calculator.module.css";
 
+const Badge = ({ children }: { children: ReactNode }) => (
+  <li className="flex min-h-10 items-center rounded-xl border border-white/25 bg-white/10 px-3 text-[13px] text-white tabular-nums backdrop-blur-md">
+    {children}
+  </li>
+);
+
 export const HeroSection = () => (
   <section
     className={`${styles.root} relative overflow-hidden bg-(--calculator-ink)`}
   >
     <DayNight
-      day="/attic-timber-frame-day.png"
-      night="/attic-timber-frame-night.png"
+      day="/attic-bookshelf-day.png"
+      night="/attic-bookshelf-night.png"
       sizes="100vw"
       preload
     />
@@ -36,56 +43,54 @@ export const HeroSection = () => (
       <div />
       <div />
     </div>
-    <div className="relative mx-auto flex min-h-svh w-full max-w-[1440px] flex-col justify-between gap-12 pt-5 pb-12 text-white lg:w-[calc(100%-32px)] lg:gap-16 lg:py-[min(6%,86px)]">
-      <div className="flex justify-center">
-        <Image
-          src="/logo-matron-construction.svg"
-          alt="Matron Construction"
-          width={165}
-          height={37}
-          preload
-          className="block h-auto w-[286px] max-w-full brightness-0 invert"
-        />
-      </div>
-      <div className="mx-[15px] flex flex-col items-start px-5 lg:mx-0 lg:px-[min(6%,86px)]">
-        <h1 className="mb-4 text-[36px] leading-[1.06] font-medium tracking-tight lg:text-[50px]">
+    <div className="relative mx-auto flex min-h-svh w-full max-w-[1440px] flex-col justify-between gap-12 px-4 pt-5 pb-12 sm:px-6 sm:pt-6 lg:pb-16">
+      <Image
+        src="/logo-matron-construction.svg"
+        alt="Matron Construction"
+        width={165}
+        height={37}
+        preload
+        className="self-start brightness-0 invert"
+      />
+      <div>
+        <p className="mb-3 text-[15px] leading-snug text-white/75">
+          Aménagement des combles et surélévation
+        </p>
+        <h1 className="max-w-4xl text-[1.75rem] leading-[1.1] font-medium tracking-tight text-white sm:text-[2.5rem] lg:text-[3.5rem]">
           Transformez complètement votre toiture en volume habitable, et votre
           maison prend de la valeur.
         </h1>
-        <p className="mb-4 text-[17px] leading-[1.45]">
-          Aménagement des combles et surélévation
-        </p>
-        <div className="mb-4 text-[22px] leading-[1.2] font-medium tracking-tight lg:text-[28px]">
-          <p>10 ans de métier</p>
-          <p>200 clients</p>
-        </div>
-        <div className="w-full md:w-fit">
-          <div className="mb-4 border border-white/50 p-[2px] md:contain-inline-size">
-            <div className="border border-white/50 p-4 backdrop-blur-xs">
-              <p className="text-[17px] leading-[1.45]">
-                « Travail soigné au-delà de nos espérances. Mon toit refait à
-                neuf est le plus beau du quartier ! » - Brandon A.
+        <ul className="mt-5 flex flex-wrap gap-1.5">
+          <Badge>+10 ans de métier</Badge>
+          <Badge>+200 clients</Badge>
+        </ul>
+        <div className={`${styles.bento} mt-6 max-w-xl`}>
+          <div className={`${styles.card} p-5 sm:p-6`}>
+            <p className="text-[15px] leading-snug">
+              « Travail soigné au-delà de nos espérances. Mon toit refait à neuf
+              est le plus beau du quartier ! » - Brandon A.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Image src="/five-stars.svg" alt="" width={80} height={15} />
+              <p className="text-[13px] text-(--calculator-muted)">
+                5,0 · 19 avis Google de Mister renov'
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Image src="/five-stars.svg" alt="" width={80} height={15} />
-                <p className="text-[13px] text-white/80">
-                  5,0 · 19 avis Google de Mister renov'
-                </p>
-              </div>
             </div>
           </div>
-          <CallToActions>
-            <CallToAction href="#plan-serenite">
-              Réservez votre visite technique offerte
-            </CallToAction>
-            <CallToAction href="tel:+41774897864" tone="paper">
-              +41 77 489 78 64
-            </CallToAction>
-          </CallToActions>
-          <CallToActionDetails>
-            <CallToActionDetail>Visite chez vous</CallToActionDetail>
-            <CallToActionDetail>Étude de votre charpente</CallToActionDetail>
-          </CallToActionDetails>
+          <div className={`${styles.card} p-5 sm:p-6`}>
+            <CallToActions>
+              <CallToAction href="#plan-serenite">
+                Réservez votre visite technique offerte
+              </CallToAction>
+              <CallToAction href="tel:+41774897864" tone="secondary">
+                +41 77 489 78 64
+              </CallToAction>
+            </CallToActions>
+            <CallToActionDetails>
+              <CallToActionDetail>Visite chez vous</CallToActionDetail>
+              <CallToActionDetail>Étude de votre charpente</CallToActionDetail>
+            </CallToActionDetails>
+          </div>
         </div>
       </div>
     </div>
