@@ -1,24 +1,19 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import {
-  CallToAction,
-  CallToActionDetail,
-  CallToActionDetails,
-  CallToActions,
-} from "@/components/call_to_action";
+import { CallToAction, CallToActions } from "@/components/call_to_action";
 import { DayNight } from "@/components/day_night";
 import heroStyles from "./hero_section.module.css";
 import styles from "./savings_calculator.module.css";
 
 const Badge = ({ children }: { children: ReactNode }) => (
-  <li className="flex min-h-10 items-center rounded-xl border border-white/25 bg-white/10 px-3 text-[13px] text-white tabular-nums backdrop-blur-md">
+  <li className="rounded-[calc(var(--calculator-radius)_-_var(--calculator-gutter))] border border-white/25 bg-white/10 px-[0.5em] py-[0.2em] text-(length:--hero-display-size) leading-[1.1] text-white tabular-nums backdrop-blur-md sm:rounded-(--calculator-radius) lg:rounded-[calc(var(--calculator-radius)_+_var(--calculator-gutter))]">
     {children}
   </li>
 );
 
 export const HeroSection = () => (
   <section
-    className={`${styles.root} relative overflow-hidden bg-(--calculator-ink)`}
+    className={`${styles.root} relative overflow-hidden bg-(--calculator-ink) [--savings-card:rgb(255_255_255/0.07)] [--savings-edge:rgb(255_255_255/0.15)] [--savings-frame:rgb(255_255_255/0.07)] [--savings-hover:rgb(255_255_255/0.15)] [--savings-line-low:rgb(255_255_255/0.15)] [--savings-line:rgb(255_255_255/0.15)] [--savings-muted:rgb(255_255_255/0.7)] [--savings-on-selected:var(--calculator-ink)] [--savings-selected:#fff] [--savings-wash:rgb(255_255_255/0.07)]`}
   >
     <DayNight
       day="/attic-bookshelf-day.png"
@@ -52,11 +47,11 @@ export const HeroSection = () => (
         preload
         className="self-start brightness-0 invert"
       />
-      <div>
+      <div className="[--hero-display-size:1.75rem] sm:[--hero-display-size:2.5rem] lg:[--hero-display-size:3.5rem]">
         <p className="mb-3 text-[15px] leading-snug text-white/75">
           Aménagement des combles et surélévation
         </p>
-        <h1 className="max-w-4xl text-[1.75rem] leading-[1.1] font-medium tracking-tight text-white sm:text-[2.5rem] lg:text-[3.5rem]">
+        <h1 className="max-w-4xl text-(length:--hero-display-size) leading-[1.1] font-medium tracking-tight text-white">
           Transformez complètement votre toiture en volume habitable, et votre
           maison prend de la valeur.
         </h1>
@@ -64,20 +59,27 @@ export const HeroSection = () => (
           <Badge>+10 ans de métier</Badge>
           <Badge>+200 clients</Badge>
         </ul>
-        <div className={`${styles.bento} mt-6 max-w-xl`}>
+        <div className={`${styles.bento} mt-6 max-w-xl text-white`}>
           <div className={`${styles.card} p-5 sm:p-6`}>
             <p className="text-[15px] leading-snug">
               « Travail soigné au-delà de nos espérances. Mon toit refait à neuf
               est le plus beau du quartier ! » - Brandon A.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Image
+                src="/google2025.svg"
+                alt=""
+                width={28}
+                height={28}
+                className="shrink-0"
+              />
               <Image src="/five-stars.svg" alt="" width={80} height={15} />
               <p className="text-[13px] text-(--calculator-muted)">
                 5,0 · 19 avis Google de Mister renov'
               </p>
             </div>
           </div>
-          <div className={`${styles.card} p-5 sm:p-6`}>
+          <div className={`${styles.card} p-(--calculator-gutter)`}>
             <CallToActions>
               <CallToAction href="#plan-serenite">
                 Réservez votre visite technique offerte
@@ -86,10 +88,6 @@ export const HeroSection = () => (
                 +41 77 489 78 64
               </CallToAction>
             </CallToActions>
-            <CallToActionDetails>
-              <CallToActionDetail>Visite chez vous</CallToActionDetail>
-              <CallToActionDetail>Étude de votre charpente</CallToActionDetail>
-            </CallToActionDetails>
           </div>
         </div>
       </div>

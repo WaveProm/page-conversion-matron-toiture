@@ -11,7 +11,7 @@ export const CallToAction = ({
 }) => (
   <a
     href={href}
-    className={`flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-4 py-2.5 text-center text-[15px] leading-snug font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) ${tone === "principal" ? "border-(--calculator-selected) bg-(--calculator-selected) text-(--calculator-on-selected) hover:bg-(--calculator-selected)/85" : "border-(--calculator-line-low) bg-(--calculator-wash) tabular-nums hover:bg-(--calculator-hover)"}`}
+    className={`flex min-h-11 min-w-0 items-center justify-center rounded-[calc(var(--calculator-radius)_-_var(--calculator-gutter))] border px-4 py-2.5 text-center text-[15px] leading-snug font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) ${tone === "principal" ? "border-(--calculator-selected) bg-(--calculator-selected) text-(--calculator-on-selected) hover:bg-(--calculator-selected)/85" : "border-(--calculator-line-low) bg-(--calculator-wash) tabular-nums hover:bg-(--calculator-hover)"}`}
   >
     {children}
   </a>
