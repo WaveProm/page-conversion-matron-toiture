@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { askVisitorCanton } from "@/lib/savings/visitor_canton";
+import { askVisitorCanton, defaultCanton } from "@/lib/savings/visitor_canton";
 import type { Canton } from "@/lib/savings/works";
 
 export const useVisitorCanton = () => {
@@ -10,6 +10,6 @@ export const useVisitorCanton = () => {
     void askVisitorCanton().then(setAnsweredCanton);
   }, []);
 
-  const canton: Canton = clickedCanton ?? answeredCanton ?? "VD";
+  const canton: Canton = clickedCanton ?? answeredCanton ?? defaultCanton;
   return { canton, chooseCanton: setClickedCanton };
 };

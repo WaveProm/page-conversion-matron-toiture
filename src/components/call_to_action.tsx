@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import styles from "./call_to_action.module.css";
 
 export const CallToAction = ({
   href,
@@ -11,14 +12,22 @@ export const CallToAction = ({
 }) => (
   <a
     href={href}
-    className={`flex min-h-11 min-w-0 items-center justify-center rounded-[calc(var(--calculator-radius)_-_var(--calculator-gutter))] border px-4 py-2.5 text-center text-[15px] leading-snug font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) ${tone === "principal" ? "border-(--calculator-selected) bg-(--calculator-selected) text-(--calculator-on-selected) hover:bg-(--calculator-selected)/85" : "border-(--calculator-line-low) bg-(--calculator-wash) tabular-nums hover:bg-(--calculator-hover)"}`}
+    className={`${styles.button} flex min-h-11 min-w-0 items-center rounded-[calc(var(--calculator-radius)_-_var(--calculator-gutter))] border px-4 py-2.5 text-left text-[15px] leading-snug font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) ${tone === "principal" ? "border-(--calculator-selected) text-(--calculator-on-selected) [--button-face:var(--calculator-selected)] hover:[--button-face:color-mix(in_oklab,var(--calculator-selected)_85%,transparent)]" : "border-(--calculator-line-low) tabular-nums [--button-face:var(--calculator-wash)] hover:[--button-face:var(--calculator-hover)]"}`}
   >
-    {children}
+    <span className="min-w-0">{children}</span>
+    <span
+      aria-hidden="true"
+      className="ml-auto flex shrink-0 gap-0.5 pl-3.5 text-[18px] leading-none font-light"
+    >
+      <span className={styles.chevron}>&rsaquo;</span>
+      <span className={styles.chevron}>&rsaquo;</span>
+      <span className={styles.chevron}>&rsaquo;</span>
+    </span>
   </a>
 );
 
 export const CallToActions = ({ children }: { children: ReactNode }) => (
-  <div className="grid gap-(--calculator-gutter) sm:grid-cols-[minmax(0,1fr)_auto]">
+  <div className="grid gap-(--calculator-gutter)">
     {children}
   </div>
 );

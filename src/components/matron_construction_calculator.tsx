@@ -1,16 +1,6 @@
 import { SavingsCalculator } from "@/components/savings_calculator";
-
-const defaultBudget = 344000;
-const deductibleAtDefaultBudget = 100000;
-const subsidisedSurface = 0;
+import { matronConstructionOffer } from "@/lib/savings/matron_construction_offer";
 
 export const MatronConstructionCalculator = () => (
-  <SavingsCalculator
-    defaultBudget={defaultBudget}
-    deductibleShare={deductibleAtDefaultBudget / defaultBudget}
-    subsidisedSurface={subsidisedSurface}
-    invoiceYears={[2027, 2028]}
-    defaultIncome={118700}
-    defaultPeople="3"
-  />
+  <SavingsCalculator {...matronConstructionOffer} />
 );
