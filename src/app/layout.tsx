@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Calculateur",
+  title: "Matron Construction",
 };
 
 const RootLayout = ({ children }: LayoutProps<"/">) => (
