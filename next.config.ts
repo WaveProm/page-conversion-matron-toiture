@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   typedRoutes: true,
+  images: { qualities: [100] },
   experimental: { typedEnv: true },
 };
 
