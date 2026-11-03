@@ -12,7 +12,7 @@ export const CallToAction = ({
 }) => (
   <a
     href={href}
-    className={`flex min-h-11 min-w-0 items-center rounded-[calc(var(--calculator-radius)_-_var(--calculator-gutter))] border px-4 py-2.5 text-left text-[15px] leading-snug font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) ${tone === "principal" ? "border-(--calculator-selected) bg-(--calculator-selected) text-(--calculator-on-selected)" : "border-(--calculator-line-low) bg-(--calculator-wash) tabular-nums"}`}
+    className={`flex min-h-11 min-w-0 items-center rounded-(--calculator-radius) border px-4 py-2.5 text-left text-[15px] leading-snug font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--calculator-ink) ${tone === "principal" ? "border-(--calculator-selected) bg-(--calculator-selected) text-(--calculator-on-selected)" : "border-(--calculator-line-low) bg-(--calculator-wash) tabular-nums"}`}
   >
     <span className="min-w-0">{children}</span>
     <span
