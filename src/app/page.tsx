@@ -3,6 +3,7 @@ import { BackgroundVideo } from "@/components/background_video";
 import { MatronConstructionCalculator } from "@/components/matron_construction_calculator";
 import { PlanSection } from "@/components/plan_section";
 import { PriceSection } from "@/components/price_section";
+import { SectionLayout } from "@/components/section_layout";
 
 const HomePage = () => (
   <>
@@ -17,12 +18,9 @@ const HomePage = () => (
       />
     </header>
     <main>
-      <div className="relative">
-        <BackgroundVideo />
-        <div className="mx-auto min-h-svh w-full max-w-2xl px-4 pt-18 pb-5 sm:px-6 sm:pb-6 lg:pt-6">
-          <MatronConstructionCalculator />
-        </div>
-      </div>
+      <SectionLayout video={<BackgroundVideo />}>
+        <MatronConstructionCalculator />
+      </SectionLayout>
       <PriceSection />
       <PlanSection />
     </main>

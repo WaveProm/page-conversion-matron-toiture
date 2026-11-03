@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { PlanBackgroundVideo } from "@/components/plan_background_video";
+import { SectionLayout } from "@/components/section_layout";
 import styles from "./savings_calculator.module.css";
 
 const PlanStep = ({
@@ -28,11 +29,8 @@ const PlanStep = ({
 );
 
 export const PlanSection = () => (
-  <section
-    className={`${styles.root} relative isolate flex min-h-svh items-center overflow-hidden`}
-  >
-    <PlanBackgroundVideo />
-    <div className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6">
+  <SectionLayout video={<PlanBackgroundVideo />}>
+    <div className={styles.root}>
       <header className="mb-3 flex items-center justify-between gap-4">
         <h2 className="text-2xl font-medium tracking-tight sm:text-[1.75rem]">
           Votre plan sérénité
@@ -71,5 +69,5 @@ export const PlanSection = () => (
         </PlanStep>
       </ol>
     </div>
-  </section>
+  </SectionLayout>
 );

@@ -39,3 +39,5 @@ Edges: `PriceSection`, `PlanSection` and `HomePage` need `SectionLayout` and the
 | none new | | | |
 
 ## Amendments
+- 2026-11-03: the calculator folds at 28rem and 32rem of its own width, so its fields sit side by side from a 1280 px screen and its cards two by two from 1440 px.
+- 2026-11-03: the veil of each video is kept as it was.

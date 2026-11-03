@@ -1,6 +1,7 @@
 import { CantonTabs } from "@/components/canton_tabs";
 import { PlanBackgroundVideo } from "@/components/plan_background_video";
 import { PriceCurve } from "@/components/price_curve";
+import { SectionLayout } from "@/components/section_layout";
 import {
   latestPriceOf,
   type PriceColumn,
@@ -33,11 +34,8 @@ const CantonPrice = ({
 );
 
 export const PriceSection = () => (
-  <section
-    className={`${styles.root} relative isolate flex min-h-svh items-center overflow-hidden`}
-  >
-    <PlanBackgroundVideo />
-    <div className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
+  <SectionLayout video={<PlanBackgroundVideo />}>
+    <div className={styles.root}>
       <h2 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
         Investissez dans votre surface habitable, augmentez la valeur de votre
         bien.
@@ -63,5 +61,5 @@ export const PriceSection = () => (
         </div>
       </div>
     </div>
-  </section>
+  </SectionLayout>
 );

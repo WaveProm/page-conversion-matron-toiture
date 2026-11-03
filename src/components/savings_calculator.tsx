@@ -31,10 +31,10 @@ const PercentCard = ({
 }) =>
   percent === null ? null : (
     <div
-      className={`${styles.card} @container flex min-w-0 flex-col justify-between p-4 md:only:col-span-2`}
+      className={`${styles.card} @container flex min-w-0 flex-col justify-between p-4 @lg/calculator:only:col-span-2`}
     >
       <p className="text-xs text-balance">{children}</p>
-      <p className="mt-1 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums md:text-[3.5rem]">
+      <p className="mt-1 text-[length:clamp(2.5rem,10cqw,3.5rem)] leading-none font-extralight tracking-tight text-(--calculator-gain-bright) tabular-nums @lg/calculator:text-[3.5rem]">
         {percent}%
       </p>
     </div>
@@ -116,13 +116,13 @@ export const SavingsCalculator = ({
         };
 
   return (
-    <section className={styles.root}>
+    <section className={`${styles.root} @container/calculator`}>
       <h1 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
         Calculez vos économies
       </h1>
       <div className={styles.bento}>
         <div className={`${styles.card} flex flex-col gap-3 p-4`}>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 @md/calculator:grid-cols-2">
             <AmountField
               step={100}
               value={typedIncome}
@@ -176,7 +176,7 @@ export const SavingsCalculator = ({
         <div aria-live="polite" className="grid gap-(--calculator-gutter)">
           {result ? (
             <>
-              <div className="grid gap-(--calculator-gutter) empty:hidden md:grid-cols-2">
+              <div className="grid gap-(--calculator-gutter) empty:hidden @lg/calculator:grid-cols-2">
                 <PercentCard
                   percent={displayedPercentOf(
                     result.savings.beforeDeadline,
@@ -194,7 +194,7 @@ export const SavingsCalculator = ({
                   Votre économie cash sur votre budget
                 </PercentCard>
               </div>
-              <div className="grid gap-(--calculator-gutter) md:grid-cols-2">
+              <div className="grid gap-(--calculator-gutter) @lg/calculator:grid-cols-2">
                 <article
                   className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-gain)`}
                 >
