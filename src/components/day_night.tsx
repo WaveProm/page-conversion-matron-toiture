@@ -1,10 +1,10 @@
 import Image from "next/image";
-import styles from "./plan_day_night.module.css";
+import styles from "./day_night.module.css";
 
-export const PlanDayNight = () => (
+export const DayNight = ({ day, night }: { day: string; night: string }) => (
   <>
     <Image
-      src="/attic-day.png"
+      src={day}
       alt=""
       fill
       quality={100}
@@ -12,7 +12,7 @@ export const PlanDayNight = () => (
       className="object-cover"
     />
     <Image
-      src="/attic-night.png"
+      src={night}
       alt=""
       fill
       quality={100}

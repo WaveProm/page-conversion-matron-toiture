@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { PlanDayNight } from "@/components/plan_day_night";
+import { DayNight } from "@/components/day_night";
 import { SectionLayout } from "@/components/section_layout";
 import styles from "./savings_calculator.module.css";
 
@@ -29,7 +29,9 @@ const PlanStep = ({
 );
 
 export const PlanSection = () => (
-  <SectionLayout video={<PlanDayNight />}>
+  <SectionLayout
+    video={<DayNight day="/attic-day.png" night="/attic-night.png" />}
+  >
     <div className={styles.root}>
       <h2 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
         Votre plan sérénité

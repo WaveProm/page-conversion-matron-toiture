@@ -1,5 +1,5 @@
 import { CantonTabs } from "@/components/canton_tabs";
-import { PlanBackgroundVideo } from "@/components/plan_background_video";
+import { DayNight } from "@/components/day_night";
 import { PriceCurve } from "@/components/price_curve";
 import { SectionLayout } from "@/components/section_layout";
 import {
@@ -32,7 +32,14 @@ const CantonPrice = ({
 );
 
 export const PriceSection = () => (
-  <SectionLayout video={<PlanBackgroundVideo />}>
+  <SectionLayout
+    video={
+      <DayNight
+        day="/attic-living-room-day.png"
+        night="/attic-living-room-night.png"
+      />
+    }
+  >
     <div className={styles.root}>
       <h2 className="mb-3 text-2xl font-medium tracking-tight sm:text-[1.75rem]">
         Investissez dans votre surface habitable, augmentez la valeur de votre
