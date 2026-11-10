@@ -1,4 +1,4 @@
-import { BackgroundVideo } from "@/components/background_video";
+import { DayNight } from "@/components/day_night";
 import { FoundersSection } from "@/components/founders_section";
 import { HeroSection } from "@/components/hero_section";
 import { MatronConstructionCalculator } from "@/components/matron_construction_calculator";
@@ -9,7 +9,14 @@ import { SectionLayout } from "@/components/section_layout";
 const HomePage = () => (
   <main>
     <HeroSection />
-    <SectionLayout video={<BackgroundVideo />}>
+    <SectionLayout
+      video={
+        <DayNight
+          day="/attic-timber-frame-day.png"
+          night="/attic-timber-frame-night.png"
+        />
+      }
+    >
       <MatronConstructionCalculator />
     </SectionLayout>
     <FoundersSection />

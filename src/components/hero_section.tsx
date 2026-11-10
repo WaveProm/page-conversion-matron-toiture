@@ -88,10 +88,17 @@ export const HeroSection = () => (
           />
         </div>
         <div>
-          <h1 className="max-w-4xl text-[1.75rem] leading-[1.1] font-medium tracking-tight text-white sm:text-[2.5rem] lg:text-[3.5rem]">
-            Transformez votre toiture, gagnez en volume <em>habitable</em> et
-            augmentez la <em>valeur</em> de votre maison.
-          </h1>
+          <hgroup className="max-w-4xl text-lg leading-snug tracking-tight text-white/85 sm:text-2xl lg:text-[2rem]">
+            <h1 className="mb-3 text-[1.75rem] leading-[1.1] font-medium text-white sm:mb-4 sm:text-[2.5rem] lg:text-[3.5rem]">
+              Transformez votre toiture
+            </h1>
+            <p>
+              Gagnez en volume <em>habitable</em>
+            </p>
+            <p>
+              Augmentez la <em>valeur</em> de votre maison
+            </p>
+          </hgroup>
           <div
             className={`${styles.bento} mt-5 w-fit max-w-full text-(--calculator-ink) [--calculator-ink:#fff]`}
           >
