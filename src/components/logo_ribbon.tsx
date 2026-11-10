@@ -21,7 +21,7 @@ export const LogoRibbon = () => (
           width={logo.width}
           height={logo.height}
           quality={100}
-          className="h-14 w-auto shrink-0 object-contain brightness-0 invert"
+          className="h-11 w-auto shrink-0 sm:h-14 object-contain brightness-0 invert"
         />
       ))}
     </MarqueeTrack>

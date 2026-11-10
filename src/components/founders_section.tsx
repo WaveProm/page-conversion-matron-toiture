@@ -21,7 +21,7 @@ export const FoundersSection = () => (
         </li>
         <li>
           <h3 className="text-xl font-medium tracking-tight sm:text-[1.375rem]">
-            10 ans et 200 clients plus tard
+            10 ans et 300 clients plus tard
           </h3>
           <p className="mt-1 text-[15px] leading-snug text-(--calculator-muted)">
             Avec son frère Ryan, il fonde Matron Construction pour prendre moins

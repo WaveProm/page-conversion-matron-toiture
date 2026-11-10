@@ -1,0 +1,24 @@
+.layer {
+  animation: push-in 10s ease-in-out infinite alternate paused;
+  will-change: transform;
+}
+
+.layer[data-in-view] {
+  animation-play-state: running;
+}
+
+@keyframes push-in {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    animation: none;
+  }
+}

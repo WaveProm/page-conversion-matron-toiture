@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { PushIn } from "@/components/push_in";
 import styles from "./day_night.module.css";
 
 export const DayNight = ({
@@ -12,7 +13,7 @@ export const DayNight = ({
   preload?: boolean;
   sizes?: string;
 }) => (
-  <>
+  <PushIn>
     <Image
       src={day}
       alt=""
@@ -30,5 +31,5 @@ export const DayNight = ({
       sizes={sizes}
       className={`${styles.night} object-cover will-change-[opacity]`}
     />
-  </>
+  </PushIn>
 );

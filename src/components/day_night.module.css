@@ -1,5 +1,5 @@
 .night {
-  animation: day-to-night 10s ease-in-out infinite;
+  animation: day-to-night 7.5s ease-in-out infinite;
 }
 
 @keyframes day-to-night {
