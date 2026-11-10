@@ -129,7 +129,7 @@ export const HeroSection = () => (
                 <Badge>
                   <Shield />
                   <span>
-                    <span className="text-(--hero-star)">+200</span> clients
+                    <span className="text-(--hero-star)">+300</span> clients
                   </span>
                 </Badge>
                 <Badge wide>
