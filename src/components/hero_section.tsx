@@ -67,9 +67,9 @@ export const HeroSection = () => (
       <div />
       <div />
     </div>
-    <div className="relative flex min-h-svh flex-col gap-4 pb-12 lg:pb-16">
+    <div className="relative flex min-h-[calc(100vh-1px)] flex-col gap-4 pb-12 sm:min-h-svh lg:pb-16">
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-12 px-4 sm:px-6">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 pt-4 sm:pt-0">
           <Image
             src="/logo-matron-construction.svg"
             alt="Matron Construction"
@@ -88,8 +88,8 @@ export const HeroSection = () => (
           />
         </div>
         <div>
-          <hgroup className="max-w-4xl text-lg leading-snug tracking-tight text-white/85 sm:text-2xl lg:text-[2rem]">
-            <h1 className="mb-3 text-[1.75rem] leading-[1.1] font-medium text-white sm:mb-4 sm:text-[2.5rem] lg:text-[3.5rem]">
+          <hgroup className="max-w-4xl text-[clamp(1.125rem,5vw,1.5rem)] leading-snug tracking-tight text-white/85 sm:text-2xl lg:text-[2rem]">
+            <h1 className="mb-3 text-[clamp(1.75rem,8vw,2.5rem)] leading-[1.1] font-medium text-white sm:mb-4 sm:text-[2.5rem] lg:text-[3.5rem]">
               Transformez votre toiture
             </h1>
             <p>
@@ -100,48 +100,51 @@ export const HeroSection = () => (
             </p>
           </hgroup>
           <div
-            className={`${styles.bento} mt-5 w-fit max-w-full text-(--calculator-ink) [--calculator-ink:#fff]`}
+            className={`${styles.bento} mt-5 w-fit max-w-full text-(--calculator-ink) max-sm:contents! [--calculator-ink:#fff]`}
           >
-            <div
-              className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-gain)`}
-            >
-              <p className="flex items-center gap-2 text-[13px]">
-                <CheckmarkCircle />
-                <span className="text-(--calculator-ink)">
-                  Votre projet défiscalisable : jusqu'à
-                </span>
-              </p>
-              <p className="mt-1 text-[length:clamp(1.5rem,9cqw,2rem)] leading-none font-extralight tracking-tight tabular-nums [overflow-wrap:anywhere]">
-                {formatChf(
-                  defaultSavingsOf(matronConstructionOffer).deductibleCost,
-                )}
-              </p>
+            <div className={`${styles.bento} mt-5 mb-3 sm:contents!`}>
+              <div
+                className={`${styles.card} @container flex min-w-0 flex-col p-4 text-(--calculator-gain)`}
+              >
+                <p className="flex items-center gap-2 text-[13px]">
+                  <CheckmarkCircle />
+                  <span className="text-(--calculator-ink)">
+                    Votre projet défiscalisable : jusqu'à
+                  </span>
+                </p>
+                <p className="mt-1 text-[length:clamp(1.5rem,9cqw,2rem)] leading-none font-extralight tracking-tight tabular-nums [overflow-wrap:anywhere]">
+                  {formatChf(
+                    defaultSavingsOf(matronConstructionOffer).deductibleCost,
+                  )}
+                </p>
+              </div>
+              <ul className="grid grid-cols-2 gap-(--calculator-gutter) text-[13px] leading-snug font-light tabular-nums [--hero-star:#ffd60a] sm:text-[15px]">
+                <Badge>
+                  <Shield />
+                  <span>
+                    <span className="text-(--hero-star)">+10</span> ans de
+                    métier
+                  </span>
+                </Badge>
+                <Badge>
+                  <Shield />
+                  <span>
+                    <span className="text-(--hero-star)">+200</span> clients
+                  </span>
+                </Badge>
+                <Badge wide>
+                  <Image
+                    src="/google2025.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="size-[1.25em] shrink-0"
+                  />
+                  <FiveStars />
+                  <span>5/5</span>
+                </Badge>
+              </ul>
             </div>
-            <ul className="grid grid-cols-2 gap-(--calculator-gutter) text-[13px] leading-snug font-light tabular-nums [--hero-star:#ffd60a] sm:text-[15px]">
-              <Badge>
-                <Shield />
-                <span>
-                  <span className="text-(--hero-star)">+10</span> ans de métier
-                </span>
-              </Badge>
-              <Badge>
-                <Shield />
-                <span>
-                  <span className="text-(--hero-star)">+200</span> clients
-                </span>
-              </Badge>
-              <Badge wide>
-                <Image
-                  src="/google2025.svg"
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="size-[1.25em] shrink-0"
-                />
-                <FiveStars />
-                <span>5/5</span>
-              </Badge>
-            </ul>
             <CallToActions>
               <CallToAction href="#plan-serenite">
                 Réservez votre visite technique offerte
