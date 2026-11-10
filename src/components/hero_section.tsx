@@ -67,9 +67,9 @@ export const HeroSection = () => (
       <div />
       <div />
     </div>
-    <div className="relative flex min-h-[calc(100vh-1px)] flex-col gap-4 pb-12 sm:min-h-svh lg:pb-16">
+    <div className="relative flex min-h-[calc(100svh-1px)] flex-col gap-4 pb-12 sm:min-h-svh lg:pb-16">
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between gap-12 px-4 sm:px-6">
-        <div className="flex items-center justify-between gap-4 pt-4 sm:pt-0">
+        <div className="flex items-end justify-between gap-4 sm:items-center">
           <Image
             src="/logo-matron-construction.svg"
             alt="Matron Construction"
@@ -84,7 +84,7 @@ export const HeroSection = () => (
             width={512}
             height={512}
             preload
-            className="size-10 md:size-24"
+            className="size-13 sm:size-10 md:size-24"
           />
         </div>
         <div>
