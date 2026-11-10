@@ -93,10 +93,10 @@ export const HeroSection = () => (
               Transformez votre toiture
             </h1>
             <p>
-              Gagnez en volume <em>habitable</em>
+              + Gagnez en volume <em>habitable</em>
             </p>
             <p>
-              Augmentez la <em>valeur</em> de votre maison
+              + Augmentez la <em>valeur</em> de votre maison
             </p>
           </hgroup>
           <div
