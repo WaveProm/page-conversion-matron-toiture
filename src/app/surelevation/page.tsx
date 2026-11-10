@@ -4,8 +4,8 @@ const SurelevationPage = () => (
   <MatronConstructionPage
     title={
       <>
-        Surélevez votre toiture. Gagnez en <em>volume</em>, gagnez en{" "}
-        <em>valeur</em>.
+        Surélevez votre toiture. Gagnez en volume <em>habitable</em>. Votre
+        maison <em>valorisée</em>.
       </>
     }
   />

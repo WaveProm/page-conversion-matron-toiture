@@ -4,8 +4,8 @@ const HomePage = () => (
   <MatronConstructionPage
     title={
       <>
-        Transformez votre toiture. Gagnez en <em>volume</em>, gagnez en{" "}
-        <em>valeur</em>.
+        Transformez votre toiture. Gagnez en volume <em>habitable</em>. Votre
+        maison <em>valorisée</em>.
       </>
     }
   />
