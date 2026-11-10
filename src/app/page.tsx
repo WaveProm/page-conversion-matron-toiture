@@ -11,10 +11,13 @@ const HomePage = () => (
     <HeroSection />
     <SectionLayout
       video={
-        <DayNight
-          day="/attic-timber-frame-day.png"
-          night="/attic-timber-frame-night.png"
-        />
+        <div className="absolute inset-y-0 right-0 -left-[14%] lg:left-0">
+          <DayNight
+            day="/attic-timber-frame-day.png"
+            night="/attic-timber-frame-night.png"
+            sizes="(min-width: 1024px) 50vw, 114vw"
+          />
+        </div>
       }
     >
       <MatronConstructionCalculator />
