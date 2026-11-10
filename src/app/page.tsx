@@ -1,21 +1,14 @@
-import { BackgroundVideo } from "@/components/background_video";
-import { FoundersSection } from "@/components/founders_section";
-import { HeroSection } from "@/components/hero_section";
-import { MatronConstructionCalculator } from "@/components/matron_construction_calculator";
-import { PlanSection } from "@/components/plan_section";
-import { PriceSection } from "@/components/price_section";
-import { SectionLayout } from "@/components/section_layout";
+import { MatronConstructionPage } from "@/components/matron_construction_page";
 
 const HomePage = () => (
-  <main>
-    <HeroSection />
-    <SectionLayout video={<BackgroundVideo />}>
-      <MatronConstructionCalculator />
-    </SectionLayout>
-    <FoundersSection />
-    <PriceSection />
-    <PlanSection />
-  </main>
+  <MatronConstructionPage
+    title={
+      <>
+        Transformez votre toiture. Gagnez en <em>volume</em>, gagnez en{" "}
+        <em>valeur</em>.
+      </>
+    }
+  />
 );
 
 export default HomePage;

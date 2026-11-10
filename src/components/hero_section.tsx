@@ -40,7 +40,7 @@ const FiveStars = () => (
   />
 );
 
-export const HeroSection = () => (
+export const HeroSection = ({ title }: { title: ReactNode }) => (
   <section
     className={`${styles.root} relative overflow-hidden bg-(--calculator-ink) [--savings-card:linear-gradient(160deg,rgb(255_255_255/0.1),rgb(255_255_255/0.04))] [--savings-edge:rgb(255_255_255/0.15)] [--savings-frame:rgb(255_255_255/0.07)] [--savings-gain-bright:#c9ffde] [--savings-gain:#6ee7a0] [--savings-hover:color-mix(in_oklab,var(--calculator-ink)_85%,transparent)] [--savings-line-low:rgb(255_255_255/0.05)] [--savings-line:rgb(255_255_255/0.15)] [--savings-muted:rgb(255_255_255/0.7)] [--savings-on-selected:#000] [--savings-radius:0.875rem] [--savings-selected:#fff] [--savings-wash:#000]`}
   >
@@ -89,9 +89,7 @@ export const HeroSection = () => (
         </div>
         <div>
           <h1 className="max-w-4xl text-[1.75rem] leading-[1.1] font-medium tracking-tight text-white sm:text-[2.5rem] lg:text-[3.5rem]">
-            Transformez <em>complètement</em> votre toiture en volume{" "}
-            <em>habitable</em> pour augmenter la <em>valeur</em> de votre
-            maison.
+            {title}
           </h1>
           <div
             className={`${styles.bento} mt-5 w-fit max-w-full text-(--calculator-ink) [--calculator-ink:#fff]`}
@@ -115,8 +113,7 @@ export const HeroSection = () => (
               <Badge>
                 <Shield />
                 <span>
-                  <span className="text-(--hero-star)">+10</span> ans de
-                  métier
+                  <span className="text-(--hero-star)">+10</span> ans de métier
                 </span>
               </Badge>
               <Badge>
