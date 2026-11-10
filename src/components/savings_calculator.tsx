@@ -254,9 +254,9 @@ const SavingsBento = ({
             <p
               className={`${styles.card} p-4 text-[13px] leading-relaxed text-(--calculator-loss)`}
             >
-              2027 est votre dernière année pour étaler votre déduction sur
-              deux ans. En 2028, il ne vous reste qu'un an. En 2029, votre
-              déduction disparaît.
+              2027 est votre dernière année pour étaler votre déduction sur deux
+              ans. En 2028, il ne vous reste qu'un an. En 2029, votre déduction
+              disparaît.
             </p>
           </>
         )}

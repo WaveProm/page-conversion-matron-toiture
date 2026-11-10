@@ -27,9 +27,7 @@ export const CallToAction = ({
 );
 
 export const CallToActions = ({ children }: { children: ReactNode }) => (
-  <div className="grid gap-(--calculator-gutter)">
-    {children}
-  </div>
+  <div className="grid gap-(--calculator-gutter)">{children}</div>
 );
 
 export const CallToActionDetails = ({ children }: { children: ReactNode }) => (

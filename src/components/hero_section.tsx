@@ -121,8 +121,7 @@ export const HeroSection = () => (
               <Badge>
                 <Shield />
                 <span>
-                  <span className="text-(--hero-star)">+10</span> ans de
-                  métier
+                  <span className="text-(--hero-star)">+10</span> ans de métier
                 </span>
               </Badge>
               <Badge>
